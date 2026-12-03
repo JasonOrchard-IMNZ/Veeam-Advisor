@@ -3870,7 +3870,7 @@ function fN(n){return n.toLocaleString();}
   // compared against this embedded copy. Do not hand-edit the block; re-run the script.
 /*VA-ADVISORIES:START*/
 var VA_ADVISORIES = {
- "asOf": "2026-11-21",
+ "asOf": "2026-12-03",
  "source": "knowledge.veeamiq.com (Veeam security advisories, KB2680)",
  "latest": {
   "12": {
@@ -3880,10 +3880,10 @@ var VA_ADVISORIES = {
    "date": "2026-09-29"
   },
   "13": {
-   "name": "13.1.2",
-   "build": "13.1.2.57",
+   "name": "13.2",
+   "build": "13.2.0.193",
    "patch": null,
-   "date": "2026-10-27"
+   "date": "2026-12-01"
   }
  },
  "advisories": [
@@ -3929,6 +3929,176 @@ var VA_ADVISORIES = {
       "vsa"
      ],
      "desc": "A vulnerability allowing an authenticated user with the Restore Operator role, who also controls the contents of a backed-up NAS share, to write attacker-controlled files to an arbitrary path on the backup server through relative path traversal."
+    },
+    {
+     "id": "CVE-2026-108557",
+     "cvss": 8.6,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with any role, including the Backup Viewer role, to execute arbitrary code on the mount server with the privileges of the Mount Service account."
+    },
+    {
+     "id": "CVE-2026-108556",
+     "cvss": 7.1,
+     "severity": "high",
+     "deploy": [
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing a local attacker who can execute code as the Veeam Backup & Replication service account on the Veeam Software Appliance to escalate privileges to root."
+    },
+    {
+     "id": "CVE-2026-108146",
+     "cvss": 8.5,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with a low-privileged role, such as Backup Operator or Security Administrator, to execute arbitrary commands on managed Linux hosts with the privileges of the stored SSH credential."
+    },
+    {
+     "id": "CVE-2026-108145",
+     "cvss": 9.4,
+     "severity": "critical",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Operator role to execute arbitrary commands on the Veeam Backup Server with the privileges of the Veeam Backup Service."
+    },
+    {
+     "id": "CVE-2026-108144",
+     "cvss": 9.5,
+     "severity": "critical",
+     "deploy": [
+      "windows"
+     ],
+     "desc": "A vulnerability allowing an unauthenticated remote attacker to obtain Backup Administrator privileges on a Windows-based Veeam Backup Server while a Veeam Backup Enterprise Manager registration is pending."
+    },
+    {
+     "id": "CVE-2026-108143",
+     "cvss": 7.7,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an attacker who controls a managed backup infrastructure host to obtain Backup Administrator access to the Veeam Backup Server."
+    },
+    {
+     "id": "CVE-2026-108139",
+     "cvss": 6.9,
+     "severity": "medium",
+     "deploy": [
+      "windows"
+     ],
+     "desc": "A vulnerability allowing an unauthenticated remote attacker to have untrusted data deserialized by the Veeam Backup Service on a Windows-based Veeam Backup Server."
+    },
+    {
+     "id": "CVE-2026-108138",
+     "cvss": 5.1,
+     "severity": "medium",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Administrator role to determine whether arbitrary files exist on the Veeam Backup Server and to disclose certificate metadata."
+    },
+    {
+     "id": "CVE-2026-105479",
+     "cvss": 9.3,
+     "severity": "critical",
+     "deploy": [
+      "vsa"
+     ],
+     "desc": "A vulnerability in the Veeam Updater component allowing an attacker who holds an Updater token to execute arbitrary commands as root on Linux-based Veeam Backup Servers and the Veeam Software Appliance."
+    },
+    {
+     "id": "CVE-2026-93028",
+     "cvss": 7.1,
+     "severity": "high",
+     "deploy": null,
+     "desc": "A vulnerability allowing an authenticated low-privileged Veeam Backup Enterprise Manager user to download files restored by another user."
+    },
+    {
+     "id": "CVE-2026-93027",
+     "cvss": 9.4,
+     "severity": "critical",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Viewer or Backup Operator role to misuse stored SSH credentials, including executing arbitrary commands as root on managed Linux hosts. This issue exists because of an incomplete fix for CVE-2026-21670."
+    },
+    {
+     "id": "CVE-2026-93025",
+     "cvss": 9.4,
+     "severity": "critical",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Viewer role to recover saved credentials stored in the configuration database."
+    },
+    {
+     "id": "CVE-2026-93023",
+     "cvss": 8.2,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Operator role to expose the NTLM challenge-response of stored credentials, which can be cracked offline to recover their passwords."
+    },
+    {
+     "id": "CVE-2026-93022",
+     "cvss": 7.1,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated low-privileged user, such as a user with the Backup Viewer role, to disclose the NTLM hash of the Veeam Backup Server machine account."
+    },
+    {
+     "id": "CVE-2026-93020",
+     "cvss": 5.1,
+     "severity": "medium",
+     "deploy": null,
+     "desc": "A vulnerability allowing an authenticated Veeam Backup Enterprise Manager administrator to probe internal hosts and ports through the SMTP settings validation feature."
+    },
+    {
+     "id": "CVE-2026-87905",
+     "cvss": 8.5,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Viewer role to disclose the NTLMv2 hash of the Veeam Backup Server machine account."
+    },
+    {
+     "id": "CVE-2026-87904",
+     "cvss": 9.4,
+     "severity": "critical",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Operator role to execute arbitrary code as SYSTEM on the Veeam Backup Server."
+    },
+    {
+     "id": "CVE-2026-87903",
+     "cvss": 7.5,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Restore Operator role to execute arbitrary scripts as SYSTEM on the Veeam Backup Server."
     }
    ]
   },
