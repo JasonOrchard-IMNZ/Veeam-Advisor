@@ -27,8 +27,18 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Syntax-check confirm-bp-findings.js
-        run: node --check confirm-bp-findings.js
+      - name: Syntax-check scripts
+        run: |
+          node --check confirm-bp-findings.js
+          for f in tests/*.js tools/*.mjs; do node --check "$f"; done
 
-      - name: Run BP Review fixtures (v1.0.3 + v1.1.0, no customer logs)
+      - name: index.html and the v4.0 snapshot are identical
+        run: cmp index.html Veeam_Advisor_v4.0.html
+
+      - name: Run BP Review regression tests against the real tool (synthetic logs only, no customer data)
         run: node confirm-bp-findings.js
+
+      - name: Customer-data leak check
+        env:
+          LEAK_NAMES: ${{ secrets.LEAK_NAMES }}
+        run: node tools/leak-check.mjs
