@@ -20,22 +20,22 @@
     Designed to be run on a deployed VBR environment after initial setup.
 
     Tests:
-        B-1  Get-VBRServer          - managed servers, backup server identity
-        B-2  Get-VBRViProxy         - VMware proxy details and Host.Id filter
-        B-3  Get-VBRHvProxy         - Hyper-V proxy details and Host.Id filter
+        B-1  Get-VBRServer - managed servers, backup server identity
+        B-2  Get-VBRViProxy - VMware proxy details and Host.Id filter
+        B-3  Get-VBRHvProxy - Hyper-V proxy details and Host.Id filter
         B-4  Get-VBRBackupRepository - repo types, Cloud filter, SOBR, GUID filter
-        B-5  Get-VBRJob             - backup + replica jobs, IsReplica filter, -Name param
+        B-5  Get-VBRJob - backup + replica jobs, IsReplica filter, -Name param
         B-6  Get-VBRComputerBackupJob - managed agent job policies
-        B-7  Get-VBREPJob           - legacy standalone agent jobs
-        B-8  Get-VBRCloudTenant     - Cloud Connect tenants (VCSP environments)
-        B-9  Get-VBRBackupCopyJob   - backup copy jobs
-        B-10 Get-VBRSureBackupJob   - SureBackup verification jobs
-        B-11 Get-VBRTapeJob         - tape backup jobs
+        B-7  Get-VBREPJob - legacy standalone agent jobs
+        B-8  Get-VBRCloudTenant - Cloud Connect tenants (VCSP environments)
+        B-9  Get-VBRBackupCopyJob - backup copy jobs
+        B-10 Get-VBRSureBackupJob - SureBackup verification jobs
+        B-11 Get-VBRTapeJob - tape backup jobs
         B-12 Get-VBRUnstructuredBackupJob - unstructured data (NAS/object storage) jobs
 
     Analysis (mirrors the standalone app's published insights):
-        A-1  Protection coverage     - infra VMs vs VMs in jobs (unknown if jobs use containers)
-        A-2  Orphaned/disabled jobs  - jobs creating no restore points
+        A-1  Protection coverage - infra VMs vs VMs in jobs (unknown if jobs use containers)
+        A-2  Orphaned/disabled jobs - jobs creating no restore points
 
     All results are written to both the console and a timestamped log file.
 
@@ -58,7 +58,7 @@
 
 .PARAMETER AcceptAnyCertificate
     Opt-in. Passes -ForceAcceptTlsCertificate to Connect-VBRServer (v13+ only),
-    which accepts the server's TLS certificate WITHOUT validating it. Off by default
+    which accepts the server's TLS certificate without validating it. Off by default
     because the credential is sent to whatever host answers. Use it only after you
     have verified the server certificate thumbprint yourself.
 
@@ -100,9 +100,9 @@
 [CmdletBinding()]
 param(
     # VBR server to connect to. Accepts:
-    #   'localhost'            - run directly on the VBR server or VSA appliance console
+    #   'localhost' - run directly on the VBR server or VSA appliance console
     #   '<hostname>' / '<FQDN>'- a remote VBR server or VSA by name
-    #   '<IP address>'         - a remote VBR server, VSA appliance, or remote console by IP
+    #   '<IP address>' - a remote VBR server, VSA appliance, or remote console by IP
     [string]      $VBRServer = 'localhost',
     [PSCredential]$Credential,
     # Service port for Connect-VBRServer. Default 9392 (the classic console port,
@@ -111,10 +111,10 @@ param(
     # 443. Pass -Port 443 explicitly to go straight there on a v13 server.
     [int]         $Port      = 9392,
     # Connection target type - informational, tailors the connection messages.
-    #   Auto    - infer from $VBRServer (default)
-    #   Local   - this host is the VBR server / VSA appliance (localhost)
-    #   VSA     - remote Veeam Software Appliance (Linux) by host/IP
-    #   Remote  - remote VBR server or remote console by host/IP
+    #   Auto - infer from $VBRServer (default)
+    #   Local - this host is the VBR server / VSA appliance (localhost)
+    #   VSA - remote Veeam Software Appliance (Linux) by host/IP
+    #   Remote - remote VBR server or remote console by host/IP
     [ValidateSet('Auto','Local','VSA','Remote')]
     [string]      $ConnectionType = 'Auto',
     # Force an interactive Get-Credential prompt even for localhost. By default the
@@ -300,7 +300,7 @@ $targetDesc = switch ($resolvedType) {
 Write-Head "CONNECT to VBR: $targetDesc"
 
 $connected = $false
-# Set only when THIS script opens the session, so the disconnect step at the end
+# Set only when this script opens the session, so the disconnect step at the end
 # leaves a pre-existing session alone (and does close one we opened on localhost).
 $script:WeConnected = $false
 try {
@@ -315,8 +315,8 @@ try {
 if (-not $connected) {
     # -- Credential prompting ------------------------------------------------
     # Prompt for username/password when:
-    #   - the user explicitly asked (-PromptCredential), OR
-    #   - the target is remote/VSA and no -Credential was supplied (SSO won't
+    # - the user explicitly asked (-PromptCredential), or
+    # - the target is remote/VSA and no -Credential was supplied (SSO won't
     #     apply to a Linux VSA appliance or a non-domain remote host).
     # For localhost we default to the current Windows session (single sign-on).
     if (-not $Credential -and ($PromptCredential -or $resolvedType -ne 'Local')) {
@@ -342,7 +342,7 @@ if (-not $connected) {
     $baseParams = @{ Server = $VBRServer; Port = $Port }
     if ($Credential) { $baseParams['Credential'] = $Credential }
     # v13: -ForceAcceptTlsCertificate accepts the backup server's TLS certificate
-    # WITHOUT validating it. It is opt-in (-AcceptAnyCertificate), never automatic,
+    # without validating it. It is opt-in (-AcceptAnyCertificate), never automatic,
     # because the credential is sent during the same handshake. It is added only if
     # the running module supports it (v13+), so the script stays compatible with v12.
     $hasForceTlsParam = [bool](Get-Command Connect-VBRServer | Where-Object { $_.Parameters.Keys -contains 'ForceAcceptTlsCertificate' })
@@ -690,7 +690,7 @@ if ($repos.Count -gt 0) {
         Write-Data "    Capacity : $capGB GB   Free: $freeGB GB"
     }
 
-    # v2.2: encryption-posture inputs - the tool's per-repository at-rest column reads
+    # Encryption-posture inputs - the tool's per-repository at-rest column reads
     # immutability (VMC.log has no per-repo storage-encryption field). Validate that the
     # immutability API the tool relies on is present, so an API change is caught here.
     Write-Sub "Encryption posture inputs (v2.2): repository immutability"
@@ -797,7 +797,7 @@ if (Get-Command Get-VBRExternalRepository -ErrorAction SilentlyContinue) {
 #  App patterns:
 #    Get-VBRJob | Where-Object {$_.Id -eq [Guid]'<JobID>'} | Select Name
 #    Get-VBRJob | Where {$_.IsReplica -eq $true} | Where {$_.Id -eq [Guid]'...'} | Select Name
-#  AUDIT NOTE: Get-VBRJob has NO -Type parameter in v13 - use .IsReplica instead
+#  AUDIT NOTE: Get-VBRJob has no -Type parameter in v13 - use .IsReplica instead
 # ==============================================================================
 Write-Head "B-5: Get-VBRJob - Backup and replication jobs"
 
@@ -827,7 +827,7 @@ if ($jobs.Count -gt 0) {
         @($jobs | Where-Object { $null -eq $_.IsReplica }).Count -eq 0
     }
 
-    # Confirm -Type parameter does NOT exist (v13 audit confirmed)
+    # Confirm -Type parameter does not exist (v13 audit confirmed)
     Write-Sub "Audit: confirm -Type parameter absent from Get-VBRJob (v13)"
     $hasTypeParam = (Get-Command Get-VBRJob).Parameters.ContainsKey('Type')
     Assert "Get-VBRJob: no -Type parameter (use .IsReplica instead)" { -not $hasTypeParam }
@@ -852,7 +852,7 @@ if ($jobs.Count -gt 0) {
         Write-Data "    Scheduled : $schedEnabled"
     }
 
-    # v2.2: encryption-posture inputs - the tool's per-job at-rest column reads each job's
+    # Encryption-posture inputs - the tool's per-job at-rest column reads each job's
     # storage encryption (paired with retention). Validate the options API is present so a
     # VBR change to how encryption/retention are exposed is caught here.
     Write-Sub "Encryption posture inputs (v2.2): per-job encryption + retention"
@@ -1139,7 +1139,7 @@ try {
     $script:Fail++
 }
 
-# v2.2: tape infrastructure cmdlets behind the Tape tab (media inventory) and the
+# Tape infrastructure cmdlets behind the Tape tab (media inventory) and the
 # Resiliency-map tape terminus. Validate each runs; skip cleanly where none exist.
 Write-Sub "Tape infrastructure (v2.2): media pools / libraries / drives / servers"
 foreach ($probe in @(
@@ -1223,7 +1223,7 @@ $infraVMs = $viCount + $hvCount
 
 # VMs covered by backup/replica jobs (reuse $jobs from B-5). Get-VBRJobObject returns
 # only the objects added to a job: a cluster, host, folder, datastore, resource pool
-# or tag is ONE object that stands for many VMs, and the cmdlet does not expand it.
+# or tag is one object that stands for many VMs, and the cmdlet does not expand it.
 # So count only objects that are themselves VMs, de-duplicated across jobs (a VM in
 # a backup job and a replica job counts once), and note any container objects: when
 # a job uses containers, the protected-VM total is a lower bound, not a count.

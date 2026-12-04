@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 /*
- * confirm-bp-findings.js — regression guard for the single-server BP Review findings.
+ * confirm-bp-findings.js - regression guard for the single-server BP Review findings.
  *
- * Every layer runs the REAL application code from index.html, loaded into a Node vm by
- * tests/harness.js (v3.0 fix: earlier layers tested hand-copied "mirrors" of the logic,
+ * Every layer runs the real application code from index.html, loaded into a Node vm by
+ * tests/harness.js (earlier layers tested hand-copied "mirrors" of the logic,
  * which drifted from the tool and could pass while the tool was wrong).
  *
- *   1. SYNTHETIC FIXTURES (always run, no external files) — made-up logs from tests/synth.js.
- *      Safe for CI: contains NO customer data and needs no VMC.log on disk.
- *   2. REAL REFERENCE LOGS (optional) — pass a folder of VMC.logs as argv[2] to additionally
- *      assert the per-file expected outcomes. Customer logs must NOT be committed to the repo.
- *   3. tests/v3-fixes.test.js — the 2026-10 audit fixes (run by this file too).
+ *   1. SYNTHETIC FIXTURES (always run, no external files) - made-up logs from tests/synth.js.
+ *      Safe for CI: contains no customer data and needs no VMC.log on disk.
+ *   2. REAL REFERENCE LOGS (optional) - pass a folder of VMC.logs as argv[2] to additionally
+ *      assert the per-file expected outcomes. Customer logs must not be committed to the repo.
+ *   3. tests/v3-fixes.test.js - the 2026-10 audit fixes (run by this file too).
+ *   4. tests/v4-security.test.js Security posture tab, FIPS mode and PQC (run by this file too).
  *
  * Usage:  node confirm-bp-findings.js                 # fixtures only (CI)
  *         node confirm-bp-findings.js <logs-folder>   # fixtures + real reference logs
@@ -23,7 +24,7 @@ const SY = require('./tests/synth');
 const APP = H.load();                         // one shared copy of the real tool
 const V = code => H.run(APP, code);
 
-// ── real-tool evaluation of the five original BP extractors ─────────────────────
+// Real-tool evaluation of the five original BP extractors
 // Parses a log with the real parseLog()/calculate() and reads the real findings and
 // settings rows, mapped onto the original five outcome codes.
 function evalReal(text, fname){
@@ -42,7 +43,7 @@ function evalReal(text, fname){
   };
 }
 
-// ── synthetic fixtures (no customer data) ───────────────────────────────────────
+// Synthetic fixtures (no customer data)
 const job = (n,enc,hc,dv,vms) => SY.backupJob({ id:n, enc:enc==='True', vms:vms,
   extra:` HealthCheck : { Enabled: ${hc}, FullHealthCheckEnabled: True }, DeletedVMRetention : { Enabled: ${dv}, Days: 30 },` });
 const malLine = (ev,inf,sus) => [
@@ -70,7 +71,7 @@ const FIXTURES = [
   { name:'healthCheck/delVM: majority enabled',  text: L([job(1,'True','True','True',10), job(2,'True','True','True',10), job(3,'True','False','False',10)]), expect:{ hc:'ok', dv:'on' } },
 ];
 
-// ── reference-log expectations (only files present in the target folder are asserted) ──
+// Reference-log expectations (only files present in the target folder are asserted)
 const EXPECT = {
   'VMC.log':{enc:'silent',vm:'info'}, 'log-08.log':{enc:'silent'},
   'log-03.log':{enc:'crit',mal:'warn'}, 'log-05.log':{enc:'crit',vm:'crit'},
@@ -80,7 +81,7 @@ const EXPECT = {
   'log-06.log':{enc:'silent'}, 'log-09.log':{enc:'silent'},
 };
 
-// ── runner ──────────────────────────────────────────────────────────────────────
+// Runner
 let pass=0, fail=0; const fails=[];
 function check(label, got, exp){
   Object.keys(exp).forEach(k=>{
@@ -89,11 +90,11 @@ function check(label, got, exp){
   });
 }
 
-// layer 1 — fixtures (always)
+// layer 1 - fixtures (always)
 FIXTURES.forEach(f=> check(f.name, evalReal(f.text), f.expect));
 console.log(`Fixtures: ${pass} passed, ${fail} failed`);
 
-// layer 1b — per-job-type classification + agent licence counts, from the real parser
+// layer 1b - per-job-type classification + agent licence counts, from the real parser
 const _p0=pass, _f0=fail;
 function T11(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v1.1.0: ${label}`); } }
 (function(){
@@ -118,7 +119,7 @@ function T11(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v1.1.0:
 })();
 console.log(`v1.1.0:   ${pass-_p0} passed, ${fail-_f0} failed`);
 
-// layer 1c — v2.3 security-advisory check. Loads the REAL vaBuildCheck() from index.html
+// layer 1c security-advisory check. Loads the real vaBuildCheck() from index.html
 // (between the VA-ADVISORIES markers) and drives it with FIXED synthetic advisory data, so
 // these assertions do not change when tools/build-advisories.mjs refreshes the embedded copy.
 // The embedded copy itself is only checked for shape.
@@ -156,7 +157,7 @@ function T23(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v2.3: $
 })();
 console.log(`v2.3:     ${pass-_p1} passed, ${fail-_f1} failed`);
 
-// layer 1d — v2.4 v12 → v13 upgrade readiness. Loads the REAL vaUpgradeReadiness() from
+// layer 1d v12 -> v13 upgrade readiness. Loads the real vaUpgradeReadiness() from
 // index.html with FIXED synthetic advisory "latest" data so dates do not drift on refresh.
 const _p2=pass, _f2=fail;
 function T24(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v2.4: ${label}`); } }
@@ -184,7 +185,7 @@ function T24(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v2.4: $
 })();
 console.log(`v2.4:     ${pass-_p2} passed, ${fail-_f2} failed`);
 
-// layer 1e — v2.5 Security & Compliance Analyzer map. Loads the REAL VA_SCA / vaScaInfo()
+// layer 1e Security & Compliance Analyzer map. Loads the real VA_SCA / vaScaInfo()
 // from index.html and checks coverage of the v13 VBRBestPracticeType enumeration.
 const _p3=pass, _f3=fail;
 function T25(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v2.5: ${label}`); } }
@@ -204,7 +205,7 @@ function T25(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v2.5: $
 })();
 console.log(`v2.5:     ${pass-_p3} passed, ${fail-_f3} failed`);
 
-// layer 1f — v2.6 resilience scorecard. Loads the REAL vaResilience() from index.html and
+// layer 1f resilience scorecard. Loads the real vaResilience() from index.html and
 // drives it with synthetic parsed data and findings.
 const _p4=pass, _f4=fail;
 function T26(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v2.6: ${label}`); } }
@@ -231,8 +232,8 @@ function T26(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v2.6: $
 })();
 console.log(`v2.6:     ${pass-_p4} passed, ${fail-_f4} failed`);
 
-// layer 1g — v3.0: Fast Clone estimate, platform support, MapCapture Section 7, patch level,
-// version-correct links. Each block loads the REAL function(s) from index.html.
+// layer 1g: Fast Clone estimate, platform support, MapCapture Section 7, patch level,
+// version-correct links. Each block loads the real function(s) from index.html.
 const _p5=pass, _f5=fail;
 function T30(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v3.0: ${label}`); } }
 (function(){
@@ -274,7 +275,7 @@ function T30(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v3.0: $
   T30('upgrade-checklist link always stays on v13', L.fix(u+'upgrade_vbr_byb.html?ver=13',false,'VMware')===u+'upgrade_vbr_byb.html?ver=13');
   T30('v13 toggle leaves links unchanged; unknown topic unchanged', L.fix(u+'mfa.html',true,'VMware')===u+'mfa.html' && L.fix(u+'no_such_topic.html',false,'VMware')===u+'no_such_topic.html');
 })();
-// v3.0 fixes found against real logs — the REAL parseLog() from index.html runs on a synthetic
+// v3.0 fixes found against real logs - the real parseLog() from index.html runs on a synthetic
 // log: BackupSync copy jobs (target recorded only as TargetRepositoryType), SOBR extents,
 // hardened repos with no Enabled flag, an explicit "Enabled: False" with a Value, Cloud Connect
 // repos (immutability set by the provider), session counters that are not job counts, and
@@ -328,7 +329,7 @@ function T30(label, cond){ if(cond) pass++; else { fail++; fails.push(`  v3.0: $
 })();
 console.log(`v3.0:     ${pass-_p5} passed, ${fail-_f5} failed`);
 
-// layer 2 — real reference logs (optional)
+// layer 2 - real reference logs (optional)
 const dir = process.argv[2];
 if (dir && fs.existsSync(dir)) {
   let cp=pass, cf=fail, present=0;
@@ -341,11 +342,17 @@ if (dir && fs.existsSync(dir)) {
   console.log(`Reference:   folder '${dir}' not found — skipped`);
 }
 
-// layer 3 — the 2026-10 audit fixes (tests/v3-fixes.test.js), counted here so CI runs them
+// layer 3 - the 2026-10 audit fixes (tests/v3-fixes.test.js), counted here so CI runs them
 (function(){
   const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'tests','v3-fixes.test.js')],{encoding:'utf8'});
   process.stdout.write(r.stdout||''); if(r.stderr) process.stdout.write(r.stderr);
   if(r.status!==0){ fail++; fails.push('  tests/v3-fixes.test.js failed (see above)'); }
+})();
+// layer 4 Security posture tab (tests/v4-security.test.js)
+(function(){
+  const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'tests','v4-security.test.js')],{encoding:'utf8'});
+  process.stdout.write(r.stdout||''); if(r.stderr) process.stdout.write(r.stderr);
+  if(r.status!==0){ fail++; fails.push('  tests/v4-security.test.js failed (see above)'); }
 })();
 
 if (fails.length){ console.log('\nFAILURES:'); fails.forEach(f=>console.log(f)); process.exit(1); }

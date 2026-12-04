@@ -60,7 +60,7 @@ const html = fs.readFileSync(TARGET, 'utf8');
 const MARK = /\/\*VA-LINKS12:START\*\/[\s\S]*?\/\*VA-LINKS12:END\*\//;
 if (!MARK.test(html)) { console.error(`VA-LINKS12 markers not found in ${TARGET}`); process.exit(1); }
 
-// Links as written in the page. Prefix constants such as H='…/userguide/' are expanded by the
+// Links as written in the page. Prefix constants such as H='.../userguide/' are expanded by the
 // page at run time, so also collect "prefix + 'name.html'" pairs.
 const hc = new Set();
 for (const m of html.matchAll(/https:\/\/helpcenter\.veeam\.com\/[^\s'"<>)]+/g)) hc.add(m[0].replace(/[\\]+$/, ''));

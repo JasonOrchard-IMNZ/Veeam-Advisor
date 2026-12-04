@@ -3,7 +3,7 @@
 // customer names itself and had two checks that could never fail).
 //
 // Generic checks: GUIDs, IP addresses, email addresses, machine names, customer log file
-// names. Customer estate names are NOT kept in the repo: put one per line in the
+// names. Customer estate names are not kept in the repo: put one per line in the
 // git-ignored file .leak-names.txt, or pass them in the LEAK_NAMES environment variable
 // (comma or newline separated, e.g. from a CI secret).
 //
@@ -12,7 +12,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 
 const ALLOW = {
-  guid: new Set(['00000000-0000-0000-0000-000000000000', '88788f9e-d8f5-4eb4-bc4f-9b3f5403bcec']),
+  guid: new Set(['00000000-0000-0000-0000-000000000000', '88788f9e-d8f5-4eb4-bc4f-9b3f5403bcec',
+    'eec7c688-7bcb-47f7-9522-2809d74e5216']),  // + Application Insights instrumentation key (public by design)
   ip: new Set(['10.0.0.50', '192.168.1.20', '127.0.0.1', '124.0.0.0']),
   email: new Set(['jason@cheekylittlemoney.net', 'noreply@anthropic.com']),
 };

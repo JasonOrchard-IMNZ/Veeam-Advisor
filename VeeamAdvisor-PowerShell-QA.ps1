@@ -22,7 +22,7 @@
         Checks the bp.veeam.com and other reference URLs return HTTP 200 (not 404/403).
         Help Center and Veeam KB links are skipped here: Help Center returns 403 to
         automated requests, so they are checked against the knowledge-service topic index
-        by  node tools/build-links.mjs --check  instead (v3.0).
+        by  node tools/build-links.mjs --check  instead.
         Uses a browser User-Agent to bypass bot-detection on Veeam/Broadcom sites.
         Tests are run with Invoke-WebRequest -UseBasicParsing.
 
@@ -37,9 +37,9 @@
 
     MODULE C - Best Practice rule reference (INFORMATIONAL, not tests)
         Lists the BP rules the app applies, with their known-good and known-bad
-        conditions. It does NOT load or run the app's logic, so nothing here is
+        conditions. It does not load or run the app's logic, so nothing here is
         counted as passed, failed or skipped. The real logic is tested by
-        confirm-bp-findings.js against index.html. Does NOT require a VBR connection.
+        confirm-bp-findings.js against index.html. Does not require a VBR connection.
         Covers: MFA, backup copy 3-2-1, immutability, GFS, config backup,
                 encryption, CBT, job sizing, retention, proxy sizing,
                 StoreOnce decompress, WAN accelerators, >5000 VMs,
@@ -72,7 +72,7 @@
 
 .PARAMETER AcceptAnyCertificate
     Opt-in. Passes -ForceAcceptTlsCertificate to Connect-VBRServer (v13+ only),
-    which accepts the server's TLS certificate WITHOUT validating it. Off by default
+    which accepts the server's TLS certificate without validating it. Off by default
     because the credential is sent to whatever host answers.
 
 .PARAMETER UrlTimeoutSec
@@ -118,8 +118,8 @@
       - Fixed bp.veeam.com backup server and repo introduction paths
       - Fixed www.veeam.com/download-version.html -> /downloads.html
       - All URL fixes validated against live test results 2026-06-04
-      - v1.2: Fixed remaining 20 URLs (404) using confirmed-passing helpcenter targets
-      - v1.2: VBR connection failure changed from FAIL to WARN (environment-dependent)
+: Fixed remaining 20 URLs (404) using confirmed-passing helpcenter targets
+: VBR connection failure changed from FAIL to WARN (environment-dependent)
     Reference: helpcenter.veeam.com/docs/vbr/powershell/ (v13)
                bp.veeam.com/vbr  |  bp.veeam.com/security
     PowerShell requirement: 5.1+ for VBR v12 environments; PowerShell 7 for VBR v13 (current docs: 7.6.3+).
@@ -129,17 +129,17 @@
 [CmdletBinding()]
 param(
     # VBR server to connect to. Accepts:
-    #   'localhost'            - run directly on the VBR server or VSA appliance console
+    #   'localhost' - run directly on the VBR server or VSA appliance console
     #   '<hostname>' / '<FQDN>'- a remote VBR server or VSA by name
-    #   '<IP address>'         - a remote VBR server, VSA appliance, or remote console by IP
+    #   '<IP address>' - a remote VBR server, VSA appliance, or remote console by IP
     [string]      $VBRServer     = 'localhost',
     [PSCredential]$Credential,
     [int]         $Port          = 9392,
     # Connection target type - purely informational, used to tailor messages/guidance.
-    #   Auto    - infer from $VBRServer (default)
-    #   Local   - this host is the VBR server / VSA appliance (localhost)
-    #   VSA     - remote Veeam Software Appliance (Linux) by host/IP
-    #   Remote  - remote VBR server or remote console by host/IP
+    #   Auto - infer from $VBRServer (default)
+    #   Local - this host is the VBR server / VSA appliance (localhost)
+    #   VSA - remote Veeam Software Appliance (Linux) by host/IP
+    #   Remote - remote VBR server or remote console by host/IP
     [ValidateSet('Auto','Local','VSA','Remote')]
     [string]      $ConnectionType = 'Auto',
     # Force an interactive Get-Credential prompt even for localhost. By default the
@@ -195,7 +195,7 @@ $script:LogFile = $LogFile
 ) | Set-Content -Path $LogFile -Encoding UTF8
 Write-Host "  Log file: $LogFile" -ForegroundColor DarkGray
 
-# --- Core tee function - writes to screen AND log file -----------------------
+# --- Core tee function - writes to screen and log file -----------------------
 function Out-Log {
     param(
         [string]$Text,
@@ -262,7 +262,7 @@ function Assert {
     }
 }
 
-# Module C helper: prints a documented BP rule WITHOUT running it or touching the
+# Module C helper: prints a documented BP rule without running it or touching the
 # pass/fail/skip counters. Module C's checks only restate constants (they set a value
 # and then test that same value), so counting them as passed tests would be false
 # assurance. The scriptblock is accepted for readability and is not executed.
@@ -303,7 +303,7 @@ function Test-GuidFilter {
 #  MODULE A - URL VALIDATION
 #  The Help Center / BP reference URLs the tool links to must return HTTP 200.
 #  Each label must point at the page that actually documents that topic - a
-#  generic page that merely loads is NOT a valid substitute (v2.2.1 audit).
+#  generic page that merely loads is not a valid substitute.
 #  Sites block automated scrapers with 403; we use a real browser UA.
 #  A 200 means the page exists. A 404 means the URL is broken.
 #  403 from bot-detection = URL exists (we record as WARN not FAIL).
@@ -407,7 +407,7 @@ if (-not $SkipModuleA) {
 
     foreach ($label in $urls.Keys) {
         $url = $urls[$label]
-        # v3.0: Help Center answers automated requests with 403 whether or not the page
+        # Help Center answers automated requests with 403 whether or not the page
         # exists, so an HTTP request cannot tell a good link from a broken one. Help Center
         # and Veeam KB links are checked at release time against the knowledge-service topic
         # index instead:  node tools/build-links.mjs --check   (also reports the topic title,
@@ -587,7 +587,7 @@ if (-not $SkipModuleB) {
                 if ($Port -ne 443)  { $ports += 443 }
                 if ($Port -ne 9392) { $ports += 9392 }
                 # v13: -ForceAcceptTlsCertificate accepts the server's TLS certificate
-                # WITHOUT validating it, so it is opt-in (-AcceptAnyCertificate) and
+                # without validating it, so it is opt-in (-AcceptAnyCertificate) and
                 # added only if the module supports it (v13+).
                 $hasForceTlsParam = [bool](Get-Command Connect-VBRServer | Where-Object { $_.Parameters.Keys -contains 'ForceAcceptTlsCertificate' })
                 $supportsForceTls = $AcceptAnyCertificate -and $hasForceTlsParam
@@ -846,7 +846,7 @@ if (-not $SkipModuleB) {
             # B-5: Get-VBRJob
             # App (1): Get-VBRJob | Where-Object {$_.Id -eq [Guid]'<JobID>'} | Select Name
             # App (2): Get-VBRJob | Where {$_.IsReplica -eq $true} | Where {$_.Id -eq [Guid]'...'} | Select Name
-            # Audit confirms: Get-VBRJob has NO -Type parameter in v13.
+            # Audit confirms: Get-VBRJob has no -Type parameter in v13.
             # Use .IsReplica -eq $true to filter replication jobs (not .JobType string).
             # ------------------------------------------------------------------
             Write-Head "B-5: Get-VBRJob (backup + replication jobs)"
@@ -897,7 +897,7 @@ if (-not $SkipModuleB) {
                     $script:TotalSkip++
                 }
 
-                # Confirm -Type parameter does NOT exist (audit check)
+                # Confirm -Type parameter does not exist (audit check)
                 Write-Sub "Confirm -Type parameter absent (audit)"
                 $hasType = (Get-Command Get-VBRJob).Parameters.ContainsKey('Type')
                 Assert "Get-VBRJob: no -Type parameter (v13 confirmed)" { -not $hasType }
@@ -1109,7 +1109,7 @@ if (-not $SkipModuleC) {
     # -- C-4: Immutability period (advisory) ----------------------------------
     Write-Sub "C-4: Immutability period - informational below 14 days (v2.2.1)"
     Show-Rule "7-day immutability period should raise an Info (not a Warning)" {
-        # v2.2.1: Veeam sets no minimum; 14 days is the tool's advisory threshold
+        # Veeam sets no minimum; 14 days is the tool's advisory threshold
         $immutDays = 7
         $sev = if ($immutDays -lt 14) { 'i' } else { $null }
         $sev -eq 'i'
@@ -1134,7 +1134,7 @@ if (-not $SkipModuleC) {
         $enc -eq 'True'
     }
 
-    # v2.2: encryption posture - the three-tier surface adds states beyond a single
+    # Encryption posture - the three-tier surface adds states beyond a single
     # job-encryption boolean. Validate the posture logic the tool now applies.
     Write-Sub "C-5b: Encryption posture (v2.2) - combined at-rest / in-transit states"
     Show-Rule "All jobs encrypted -> atRest 'on'" {
@@ -1155,7 +1155,7 @@ if (-not $SkipModuleC) {
     }
     Show-Rule "In-transit shown 'not-flagged' (never confirmed on) when BPA absent" {
         $bpaViProxy = $false
-        # absence of the flag must NOT be reported as encrypted
+        # absence of the flag must not be reported as encrypted
         (-not $bpaViProxy)
     }
     Show-Rule "Per-repo at-rest uses immutability (no storage-encryption field in log)" {
@@ -1461,7 +1461,7 @@ if (-not $SkipModuleC) {
         $repoTB -eq 10.2
     }
 
-    # -- C-23: VSA messaging (v2.2.1) -----------------------------------------
+    # -- C-23: VSA messaging -----------------------------------------
     Write-Sub "C-23: VSA messaging"
     Show-Rule "No VSA upgrade warning on a VSA" {
         $isVSA = $true; $v13 = $true
@@ -1672,7 +1672,7 @@ if (-not $SkipModuleC) {
         $compression -ne 'None'
     }
 
-    # -- C-35: Concurrent jobs (v2.2.1) -------------------------------------------
+    # -- C-35: Concurrent jobs -------------------------------------------
     Write-Sub "C-35: Concurrent jobs = configured jobs (no 1.15 inflation)"
     Show-Rule "concJ equals the configured job count" {
         $jobs = 115
