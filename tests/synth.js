@@ -1,5 +1,5 @@
 // Builds small synthetic VMC.log texts in the field shapes seen in real VBR v12/v13 logs.
-// Contains NO customer data: every id, name and number is made up.
+// Contains no customer data: every id, name and number is made up.
 'use strict';
 const TS = '[01.10.2026 10:00:00.000]    <18>    Info (3)    ';
 const G = n => `${String(n).padStart(8, '0')}-1111-2222-3333-444444444444`;

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /*
- * release-refresh.mjs — one command to refresh and verify the data embedded in index.html
+ * release-refresh.mjs - one command to refresh and verify the data embedded in index.html
  * before a release. Run it on YOUR machine; the browser never contacts any service.
  *
- *   1. node tools/build-advisories.mjs   → refreshes VA_ADVISORIES (security advisories, KB2680)
- *   2. node tools/build-links.mjs        → checks every Help Center / KB link, refreshes VA_LINKS12
- *   3. Drift checks — compares the hand-maintained tables in index.html with the current
+ *   1. node tools/build-advisories.mjs   -> refreshes VA_ADVISORIES (security advisories, KB2680)
+ *   2. node tools/build-links.mjs        -> checks every Help Center / KB link, refreshes VA_LINKS12
+ *   3. Drift checks - compares the hand-maintained tables in index.html with the current
  *      Help Center content on knowledge.veeamiq.com and reports any difference:
  *        • VA_PLAT     supported ESXi / vCenter and Hyper-V ranges (platform_support_vm/_hv)
  *        • VA_SCA      Security & Compliance Analyzer keys (VBRBestPracticeType enumeration)

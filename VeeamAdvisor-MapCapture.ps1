@@ -31,7 +31,7 @@ param(
     # Credential for the remote connection. Omit to use the current Windows identity.
     [System.Management.Automation.PSCredential]$Credential,
     # Opt-in only: pass -ForceAcceptTlsCertificate to Connect-VBRServer (v13+), which
-    # accepts the server's TLS certificate WITHOUT validating it. Use only when you
+    # accepts the server's TLS certificate without validating it. Use only when you
     # have verified the certificate thumbprint yourself (e.g. a self-signed v13 cert).
     [switch]$AcceptAnyCertificate
 )
@@ -82,7 +82,7 @@ function Get-ReplicaFlag {
     return 'False'
 }
 function Try-List {
-    # Collection lookup: ALWAYS returns an array, empty on failure.
+    # Collection lookup: always returns an array, empty on failure.
     # Try-Get must not be used for collections -- @(Try-Get {...}) would wrap the
     # 'n/a (...)' error string into a one-element array and the caller would then
     # iterate over a string, reading $null from every property.
@@ -126,10 +126,10 @@ try {
 #      Connect-VBRServer authenticates against prioritises port 443, so a default
 #      connect (classic 9392) can fail with "Failed to connect to Identity service"
 #      even on a healthy server. So we try the machine name on 443, then fall back
-#      to localhost. -ForceAcceptTlsCertificate (v13+) is added ONLY when the caller
+#      to localhost. -ForceAcceptTlsCertificate (v13+) is added only when the caller
 #      passes -AcceptAnyCertificate, because it skips certificate validation while
 #      the credential is being sent.
-# Disconnects only the session THIS script opened.
+# Disconnects only the session this script opened.
 $script:WeConnected = $false
 $existing = $null
 try { $existing = Get-VBRServerSession -ErrorAction Stop } catch { $existing = $null }
@@ -160,7 +160,7 @@ if ($reuseOk) {
     if ($VBRServer) { Emit "No active VBR session - connecting to $VBRServer (read-only)..." }
     else            { Emit "No active VBR session - connecting to the local VBR server (read-only)..." }
     # -ForceAcceptTlsCertificate exists on v13+ only, and is opt-in: it is added only
-    # when -AcceptAnyCertificate was passed AND the module supports it (v12-compatible).
+    # when -AcceptAnyCertificate was passed and the module supports it (v12-compatible).
     $supportsForceTls = [bool](Get-Command Connect-VBRServer -ErrorAction SilentlyContinue |
                        Where-Object { $_.Parameters.Keys -contains 'ForceAcceptTlsCertificate' })
     $forceTls = $AcceptAnyCertificate -and $supportsForceTls
@@ -316,7 +316,7 @@ Emit "Simple repositories: $($simple.Count)"
 foreach ($r in $simple) {
     $repoIndex["$($r.Id)"] = $r.Name
     Emit ("  {0,-38} {1,-28} {2}" -f $r.Id, $r.Type, $r.Name)
-    # v2.2: per-repository at-rest protection (immutability) + any storage encryption,
+    # Per-repository at-rest protection (immutability) + any storage encryption,
     # so the encryption posture tab can show real repo names and confirm log values.
     Emit ("      immutable     : " + (Try-Get { $r.GetImmutabilitySettings().IsEnabled }) + "  days: " + (Try-Get { $r.GetImmutabilitySettings().IntervalDays }))
     Emit ("      encryption    : " + (Try-Get { $r.EncryptionEnabled }))
@@ -337,7 +337,7 @@ foreach ($s in $sobrs) {
 }
 
 # Object storage repositories (S3, Azure Blob, Wasabi, Veeam Data Cloud Vault...) are
-# NOT returned by Get-VBRBackupRepository; the Veeam reference says to use
+# not returned by Get-VBRBackupRepository; the Veeam reference says to use
 # Get-VBRObjectStorageRepository. Guarded so builds without the cmdlet still run.
 $objRepos = @()
 if (Get-Command Get-VBRObjectStorageRepository -ErrorAction SilentlyContinue) {
@@ -392,7 +392,7 @@ foreach ($j in $mapJobs) {
     Emit ("{0,-38} {1,-22} {2,-9} {3,-38} {4}" -f $j.Id, (Get-TypeToken $j), (Get-ReplicaFlag $j), $repoId, $j.Name)
     Emit ("    repo name : $repoNm")
     Emit ("    size      : " + (Try-Get { $j.Info.IncludedSize }))
-    # v2.2: per-job encryption + retention, so the encryption posture tab pairs each
+    # Per-job encryption + retention, so the encryption posture tab pairs each
     # job's encryption state with its retention (unencrypted long-retention = top risk)
     # and shows real job names instead of GUIDs.
     Emit ("    encryption: " + (Try-Get { $j.GetOptions().BackupStorageOptions.StorageEncryptionEnabled }))
@@ -440,7 +440,7 @@ foreach ($cj in $copyJobs) {
 Section "4b. CONFIGURATION BACKUP  (its own cmdlet - Get-VBRJob does NOT return it)"
 
 # The config backup job appears in VMC.log as Type: ConfBackup and the map draws
-# it, but it is NOT returned by Get-VBRJob. It has a dedicated cmdlet. Capture it
+# it, but it is not returned by Get-VBRJob. It has a dedicated cmdlet. Capture it
 # so the map's config node can be validated and named.
 $confJob = Try-List { Get-VBRConfigurationBackupJob } 'Get-VBRConfigurationBackupJob'
 Emit "Configuration backup jobs: $($confJob.Count)"

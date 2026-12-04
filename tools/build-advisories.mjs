@@ -95,7 +95,7 @@ function fixedBuilds(text) {
 function parseArticle(kb, md) {
   if (MANUAL[kb]) return MANUAL[kb].segments;
   // Split into product sections where the article has them ("## Veeam Backup & Replication",
-  // "## Veeam Agent for …"); otherwise treat the whole article as one section.
+  // "## Veeam Agent for ..."); otherwise treat the whole article as one section.
   const parts = md.split(/\n(?=##\s+(?!#))/);
   const segs = [];
   const vbrParts = parts.filter(p => !/^##\s+(Veeam Agent|Veeam ONE|Veeam Service Provider|Veeam Backup \*?for|Veeam Backup Enterprise)/.test(p));

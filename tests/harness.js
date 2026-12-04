@@ -1,4 +1,4 @@
-// Loads the REAL application script from index.html into a Node vm context with a
+// Loads the real application script from index.html into a Node vm context with a
 // minimal DOM stub, so tests exercise the tool's own parseLog(), calculate() and
 // findings code rather than hand-copied mirrors. No customer data; no browser needed.
 'use strict';

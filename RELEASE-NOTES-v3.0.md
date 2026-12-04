@@ -1,4 +1,4 @@
-# Veeam Advisor v3.0 — Release Notes
+# Veeam Advisor v3.0 - Release Notes
 
 **Released:** 1 October 2026 · **Type:** Major release · **Previous version:** v2.6
 
@@ -14,7 +14,7 @@ remain estimates for review, not official Veeam figures.
 | Release | What it added |
 |---|---|
 | v2.3 | Security-advisory check for the detected build (CVE, CVSS, fixed build); network lockdown |
-| v2.4 | v12 → v13 upgrade readiness against the Veeam Upgrade Checklist |
+| v2.4 | v12 -> v13 upgrade readiness against the Veeam Upgrade Checklist |
 | v2.5 | All 70 Security & Compliance Analyzer rules in Veeam's wording, including suppressed and unable-to-detect results |
 | v2.6 | Resilience scorecard: offsite copy, immutability, encryption, configuration backup, MFA, malware detection, SureBackup |
 | **v3.0** | Fast Clone sizing · platform support · version-correct links · release-time link check and drift check · regression fixtures |
@@ -54,20 +54,20 @@ node confirm-bp-findings.js [logs-folder]   # regression suite (synthetic logs; 
 ## Files
 
 ### Changed
-- `index.html` — v3.0 features, links normalised, version labels
-- `VeeamAdvisor-MapCapture.ps1` — new read-only Section 7 (host versions, build, patch level)
-- `VeeamAdvisor-PowerShell-QA.ps1` — Module A defers Help Center / KB links to `build-links.mjs`
-- `confirm-bp-findings.js` — layer 1g (v3.0)
+- `index.html` - v3.0 features, links normalised, version labels
+- `VeeamAdvisor-MapCapture.ps1` - new read-only Section 7 (host versions, build, patch level)
+- `VeeamAdvisor-PowerShell-QA.ps1` - Module A defers Help Center / KB links to `build-links.mjs`
+- `confirm-bp-findings.js` - layer 1g (v3.0)
 - `README.md`, `CHANGELOG.md`, `user-guide.html`, `.github/workflows/tests.yml`
 
 ### Added
-- `Veeam_Advisor_v3.0.html` — locked snapshot, byte-identical to `index.html`
+- `Veeam_Advisor_v3.0.html` - locked snapshot, byte-identical to `index.html`
 - `tools/build-links.mjs`, `tools/release-refresh.mjs`
-- `RELEASE-NOTES-v3.0.md` — this file
+- `RELEASE-NOTES-v3.0.md` - this file
 
 ## Before deploying
 
-1. Run `node confirm-bp-findings.js <your-reference-logs-folder>` — the synthetic suite
+1. Run `node confirm-bp-findings.js <your-reference-logs-folder>` - the synthetic suite
    passes, but the new checks have not yet been run against real customer logs.
 2. Run the updated `VeeamAdvisor-MapCapture.ps1` once on a v12 and a v13 server and load
    the output: confirm Section 7 lists the hosts with versions (property names can differ

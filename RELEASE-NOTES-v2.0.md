@@ -1,4 +1,4 @@
-# Veeam Advisor v2.0 — Release Package
+# Veeam Advisor v2.0 - Release Package
 
 > **Erratum (added v2.2.1).** This is the historical v2.0 release record. Corrections:
 > - `confirm-outputs.js` is listed as deleted below but remained in the repository until
@@ -22,31 +22,31 @@
 | Type | Major release |
 | Tag | `v2.0` |
 | Files changed | 8 modified, 2 added, 2 deleted |
-| Repository parse accuracy | 9/22 → **17/22** exact matches against the log's own type summary |
+| Repository parse accuracy | 9/22 -> **17/22** exact matches against the log's own type summary |
 | New tabs | Backup Map (tab 15) |
 | Repositories recovered across the reference logs | **58** (zero lost) |
 | WCAG AA failures | **0** (light and dark) |
-| CI | `confirm-bp-findings.js` — 30 assertions, all pass |
+| CI | `confirm-bp-findings.js` - 30 assertions, all pass |
 
 ### Changed
-- `index.html` — repository parser rebuild, arcade theme, PDF print-mode fix, version, feedback link
-- `user-guide.html` — arcade theme, print-mode fix, Fleet section removed, sections renumbered, feedback link
-- `README.md` — Fleet removed, file table corrected
-- `CHANGELOG.md` — v2.0 entry prepended
-- `staticwebapp.config.json` — phantom `Veeam_Advisor_v1.0.html` exclusion corrected
-- `Veeam_Advisor_v1.0_Calculations.txt` — Fleet references removed
+- `index.html` - repository parser rebuild, arcade theme, PDF print-mode fix, version, feedback link
+- `user-guide.html` - arcade theme, print-mode fix, Fleet section removed, sections renumbered, feedback link
+- `README.md` - Fleet removed, file table corrected
+- `CHANGELOG.md` - v2.0 entry prepended
+- `staticwebapp.config.json` - phantom `Veeam_Advisor_v1.0.html` exclusion corrected
+- `Veeam_Advisor_v1.0_Calculations.txt` - Fleet references removed
 
 ### Added
-- `Veeam_Advisor_v2.0.html` — locked snapshot, byte-identical to `index.html`
-- `POWERSHELL-REVIEW-v2.0.md` — read-only PowerShell findings
+- `Veeam_Advisor_v2.0.html` - locked snapshot, byte-identical to `index.html`
+- `POWERSHELL-REVIEW-v2.0.md` - read-only PowerShell findings
 
 ### Deleted
 - `Veeam_Advisor_Fleet.html`
-- `confirm-outputs.js` — existed solely to `eval` the Fleet codebase; not part of CI
+- `confirm-outputs.js` - existed solely to `eval` the Fleet codebase; not part of CI
 
 ### Unchanged (deliberately)
-- `Veeam_Advisor_v1.1.0.html`, `Veeam_Advisor_v1.0.3.html`, `Veeam_Advisor_v1.0.2.html` — historical snapshots. `confirm-bp-findings.js` asserts against the v1.1.0 snapshot; restyling it would break CI.
-- `VeeamAdvisor-PowerShell.ps1`, `VeeamAdvisor-PowerShell-QA.ps1` — review was scoped read-only.
+- `Veeam_Advisor_v1.1.0.html`, `Veeam_Advisor_v1.0.3.html`, `Veeam_Advisor_v1.0.2.html` - historical snapshots. `confirm-bp-findings.js` asserts against the v1.1.0 snapshot; restyling it would break CI.
+- `VeeamAdvisor-PowerShell.ps1`, `VeeamAdvisor-PowerShell-QA.ps1` - review was scoped read-only.
 
 ---
 
@@ -67,7 +67,7 @@ type summary counts a repository the log never enumerates, the tool reports the 
 than hiding it.
 
 **Fewer false alarms.** The "immutability disabled" finding no longer fires on offline,
-capacity-less or External repositories — Veeam does not manage immutability on any of them.
+capacity-less or External repositories - Veeam does not manage immutability on any of them.
 
 **A new look.** A retro arcade theme: cabinet-black header with a neon accent, monospace
 headings, heavier borders. Every colour is now a token, and the whole palette clears WCAG AA
@@ -80,7 +80,7 @@ fixed; print output is now always light.
 
 **A new Backup Map tab** draws where every job writes and how backup copy jobs move data
 between repositories. It reads linkage the log already carried (`BackupRepository` on backup
-jobs; `RepositoryID` plus `SourceBackupJobs` on backup copy jobs) — nearly all storage-bearing
+jobs; `RepositoryID` plus `SourceBackupJobs` on backup copy jobs) - nearly all storage-bearing
 jobs declare a target, and every real target resolves. The diagram is repository-centric because
 a large production environment can have well over a hundred jobs across many repositories. It surfaces idle repositories
 (a substantial fraction in some estates), missing backup copy flows, and return-copy cycles. Job names are not
@@ -88,7 +88,7 @@ recorded in `VMC.log`, so nodes are labelled by repository.
 
 **Fleet View has been removed** from the package.
 
-**Feedback & Bug Fix Requests** — a contact link now appears in the tool header, the User
+**Feedback & Bug Fix Requests** - a contact link now appears in the tool header, the User
 Guide, and every exported PDF.
 
 ---
@@ -96,8 +96,8 @@ Guide, and every exported PDF.
 ## Known limitations (declared, not defects)
 
 Three of the 22 audited logs count repositories in their type summary that the log never
-enumerates anywhere — no definition line, no `ExtentsIDs` membership, no job reference
-(`WinLocal` ×4 and `ExternalPlatform` ×1). No row can be constructed for these. The parser is
+enumerates anywhere - no definition line, no `ExtentsIDs` membership, no job reference
+(`WinLocal` x4 and `ExternalPlatform` x1). No row can be constructed for these. The parser is
 correct; the source data is incomplete.
 
 Two items remain designed but unbuilt, pending approval:
@@ -194,15 +194,15 @@ deleted outside git, confirm with `git status` before committing, or use `git ad
 
 | Criterion | Status |
 |---|---|
-| Repository integrity maintained | Pass — 16 files, README file table reconciled against disk |
-| Documentation aligned with code | Pass — no doc references a non-existent file |
-| PDF exports validated | Pass — `exportPDF()` executes clean; print forced light |
-| PowerShell review completed | Pass — findings recorded, no code changes |
-| Veeam Advisor Fleet fully removed | Pass — zero references repo-wide |
-| Feedback/Bug Fix mailto operational | Pass — header, guide, PDF |
-| Colour scheme approved and implemented | Pass — approved, zero AA failures |
-| No functionality removed | Pass — 62→66 functions, 50→52 ids, 94→94 labels, 18→19 PDF sections, 15→16 tabs; nothing removed |
-| Parser strictly additive | Pass — 0 lost, 58 gained, 0 exceptions across the reference logs |
-| CI green | Pass — 30 assertions |
+| Repository integrity maintained | Pass - 16 files, README file table reconciled against disk |
+| Documentation aligned with code | Pass - no doc references a non-existent file |
+| PDF exports validated | Pass - `exportPDF()` executes clean; print forced light |
+| PowerShell review completed | Pass - findings recorded, no code changes |
+| Veeam Advisor Fleet fully removed | Pass - zero references repo-wide |
+| Feedback/Bug Fix mailto operational | Pass - header, guide, PDF |
+| Colour scheme approved and implemented | Pass - approved, zero AA failures |
+| No functionality removed | Pass - 62->66 functions, 50->52 ids, 94->94 labels, 18->19 PDF sections, 15->16 tabs; nothing removed |
+| Parser strictly additive | Pass - 0 lost, 58 gained, 0 exceptions across the reference logs |
+| CI green | Pass - 30 assertions |
 | Snapshot byte-identical | Pass |
-| Ready on or before 20 July 2026 | Yes — 11 days early |
+| Ready on or before 20 July 2026 | Yes - 11 days early |

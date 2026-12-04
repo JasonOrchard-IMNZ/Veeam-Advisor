@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Veeam Advisor &mdash; User Guide (v3.0)</title>
+<title>Veeam Advisor - User Guide (v4.0)</title>
 <meta name="description" content="User guide for Veeam Advisor: parse a VBR VMC.log into sizing recommendations and a best-practice review, entirely in your browser.">
 <meta name="robots" content="noindex">
 <style>
 :root{
-  /* Arcade palette (v2.1) — mirrors index.html. Fill/text stops are literal
+  /* Arcade palette (v2.1) - mirrors index.html. Fill/text stops are literal
      supplied values; tints are lightened and validated to clear WCAG AA. */
   --arcade-ink:#101010;--arcade-jade:#50a850;--arcade-jade-deep:#207030;
   --arcade-azure:#3050b0;--arcade-azure-deep:#204090;--arcade-indigo:#203060;
@@ -187,7 +187,7 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 
 @media print{
-  /* Print is ALWAYS light mode — re-assert light token values so a dark-mode OS
+  /* Print is always light mode - re-assert light token values so a dark-mode OS
      preference cannot leak dark tints / pale text onto the printed page. */
   :root{
     --bg:#fff;--bg2:#fff;--bg3:#f0efea;
@@ -225,8 +225,8 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
 
 <div class="hero">
   <div class="eyebrow">User Guide</div>
-  <h1>Veeam Advisor <span class="pill">v3.0</span></h1>
-  <p class="lede">Parse a VBR <code>VMC.log</code> into sizing recommendations and a best-practice / security review &mdash; entirely in your browser, with nothing uploaded.</p>
+  <h1>Veeam Advisor <span class="pill">v4.0</span></h1>
+  <p class="lede">Parse a VBR <code>VMC.log</code> into sizing recommendations and a best-practice / security review - entirely in your browser, with nothing uploaded.</p>
   <p class="meta">Created by Jason Orchard &middot; &copy; 2026 &middot; All Rights Reserved &middot; Unofficial community tool, not affiliated with or supported by Veeam.</p>
 </div>
 
@@ -283,18 +283,18 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
 
     <p>Veeam Advisor is a single-file, browser-based tool that takes a Veeam Backup &amp; Replication (VBR) <code>VMC.log</code> file and turns it into two things:</p>
     <ul>
-      <li><strong>Sizing recommendations</strong> &mdash; proxy, repository, backup-server and VSA sizing, with NIC-bandwidth modelling, GFS retention, and a storage-growth projection.</li>
-      <li><strong>A best-practice / security compliance review</strong> &mdash; 50+ findings drawn from bp.veeam.com/security and bp.veeam.com/vbr, plus a full inventory of what&rsquo;s in the environment.</li>
+      <li><strong>Sizing recommendations</strong> - proxy, repository, backup-server and VSA sizing, with NIC-bandwidth modelling, GFS retention, and a storage-growth projection.</li>
+      <li><strong>A best-practice / security compliance review</strong> - 50+ findings drawn from bp.veeam.com/security and bp.veeam.com/vbr, plus a full inventory of what&rsquo;s in the environment.</li>
     </ul>
-    <p>It auto-detects whether the server is a <strong>VSA (Veeam Software Appliance)</strong> or a <strong>Windows VBR</strong> install, the virtualisation platform (VMware / Hyper-V / Proxmox / Nutanix AHV), Cloud Connect roles (provider or tenant), proxies, repositories, every job type, replication, agent jobs, failover plans, GFS/retention, malware events, MFA, config-backup encryption, Enterprise Manager, tape infrastructure, and network adapters (the log records the adapter, not its link speed &mdash; set Proxy NIC speed yourself). If Veeam Backup for Azure is linked alongside VBR, it picks that up too.</p>
-    <p>You can also run it <strong>with no log at all</strong> &mdash; type your numbers into the form and use it purely as a sizing calculator. A log simply adds the auto-population and the compliance findings on top.</p>
+    <p>It auto-detects whether the server is a <strong>VSA (Veeam Software Appliance)</strong> or a <strong>Windows VBR</strong> install, the virtualisation platform (VMware / Hyper-V / Proxmox / Nutanix AHV), Cloud Connect roles (provider or tenant), proxies, repositories, every job type, replication, agent jobs, failover plans, GFS/retention, malware events, MFA, config-backup encryption, Enterprise Manager, tape infrastructure, and network adapters (the log records the adapter, not its link speed - set Proxy NIC speed yourself). If Veeam Backup for Azure is linked alongside VBR, it picks that up too.</p>
+    <p>You can also run it <strong>with no log at all</strong> - type your numbers into the form and use it purely as a sizing calculator. A log simply adds the auto-population and the compliance findings on top.</p>
     </section>
 
     <section id="privacy" aria-labelledby="privacy-h">
       <h2 id="privacy-h">2. How it handles your data (privacy)<a class="anchor" href="#privacy" aria-label="Link to this section">#</a></h2>
 
-    <p>Everything runs <strong>entirely in your browser</strong>. The <code>VMC.log</code> you load is never uploaded, transmitted, or stored anywhere &mdash; there is no server-side runtime. All values parsed from the log are HTML-escaped before they are displayed.</p>
-    <p>The page cannot make network requests: it carries a Content-Security-Policy (<code>connect-src 'none'</code>) that makes the browser block any connection attempt, whether the tool is hosted or opened as a local file. Reference data the tool uses &mdash; such as the Veeam security advisories &mdash; is built into the page when a new version is released, not looked up while you use it. Help Center and KB links open only when you click them, and contain nothing from your log.</p>
+    <p>Everything runs <strong>entirely in your browser</strong>. The <code>VMC.log</code> you load is never uploaded, transmitted, or stored anywhere - there is no server-side runtime. All values parsed from the log are HTML-escaped before they are displayed.</p>
+    <p>The page cannot make network requests: it carries a Content-Security-Policy (<code>connect-src 'none'</code>) that makes the browser block any connection attempt, whether the tool is hosted or opened as a local file. Reference data the tool uses - such as the Veeam security advisories - is built into the page when a new version is released, not looked up while you use it. Help Center and KB links open only when you click them, and contain nothing from your log.</p>
     <p>In practice this means you can run a customer&rsquo;s log through it on your own machine without the file leaving your laptop. It also means there is nothing to save online: when you close the tab the parsed data is gone, so export a PDF if you want a record.</p>
     </section>
 
@@ -302,11 +302,11 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
       <h2 id="input-data-h">3. Getting your input data<a class="anchor" href="#input-data" aria-label="Link to this section">#</a></h2>
 
     <p>You have two ways to feed the tool. Either is fine.</p>
-    <h3>Option A &mdash; a VMC.log file</h3>
+    <h3>Option A - a VMC.log file</h3>
     <p><code>VMC.log</code> is one of the diagnostic / inventory logs produced by a VBR server. If you did not collect it yourself, ask whoever manages the VBR environment to provide the current one. On the VBR server, Veeam logs live under the Veeam program-data log folder (typically <code>C:\ProgramData\Veeam\Backup\&hellip;</code>); confirm the exact path for your version if you are collecting it yourself.</p>
     <p>A single <code>VMC.log</code> can contain several appended collection runs. Veeam Advisor automatically reads the run with the <strong>latest date/time</strong> and shows that <strong>collection date</strong> in the UI and on the PDF, so you always know how current the data is.</p>
     <p>Accepted formats: <code>.log</code> and <code>.txt</code> (including RTF exports), from <strong>VBR 12.x and 13.x</strong>, from <strong>VMware, Hyper-V, Proxmox VE or Nutanix AHV</strong> environments.</p>
-    <h3>Option B &mdash; the companion PowerShell script (live pull)</h3>
+    <h3>Option B - the companion PowerShell script (live pull)</h3>
     <p>If you have access to the VBR server and would rather pull fresh data directly, the repo ships <code>VeeamAdvisor-PowerShell.ps1</code>. It collects the same inventory the app consumes (including a live coverage / orphaned-job analysis) using Veeam PowerShell cmdlets.</p>
     <ul>
       <li><strong>PowerShell 5.1+</strong> for VBR v12 &nbsp;&middot;&nbsp; <strong>PowerShell 7</strong> for VBR v13 (current Veeam docs: 7.6.3 or later)</li>
@@ -323,12 +323,12 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
       <h2 id="quick-start-h">4. Quick start<a class="anchor" href="#quick-start" aria-label="Link to this section">#</a></h2>
 
     <ol>
-      <li><strong>Open</strong> Veeam Advisor in a browser (Chrome recommended &mdash; see <a href="#export-pdf">Exporting a PDF</a> for why).</li>
+      <li><strong>Open</strong> Veeam Advisor in a browser (Chrome recommended - see <a href="#export-pdf">Exporting a PDF</a> for why).</li>
       <li><strong>Drag a <code>VMC.log</code></strong> onto the <em>Import VMC.log</em> box, or click it to browse. The form fills in automatically, and the auto-detected fields turn green.</li>
       <li><strong>Click <em>Provide recommendations</em>.</strong> The right-hand panel populates with sizing plus the tabbed analysis.</li>
       <li><em>(Optional)</em> Click <strong>Export PDF</strong> in the top bar for a shareable report.</li>
     </ol>
-    <p class="note">No log handy? Skip straight to typing values into <em>Environment parameters</em> and click <em>Provide recommendations</em> &mdash; you will get sizing without the compliance findings.</p>
+    <p class="note">No log handy? Skip straight to typing values into <em>Environment parameters</em> and click <em>Provide recommendations</em> - you will get sizing without the compliance findings.</p>
     </section>
 
     <section id="interface" aria-labelledby="interface-h">
@@ -337,35 +337,35 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
     <h3>Top bar</h3>
     <ul>
       <li><strong>Version toggle (v12.x / v13.x):</strong> tells the tool which VBR generation you are sizing for. Defaults to <strong>v13.x</strong>. See <a href="#version-toggle">v12.x vs v13.x</a>.</li>
-      <li><strong>Export PDF:</strong> disabled (greyed out) until you have run a calculation &mdash; that is expected, not a bug.</li>
+      <li><strong>Export PDF:</strong> disabled (greyed out) until you have run a calculation - that is expected, not a bug.</li>
     </ul>
     <h3>Left column</h3>
     <ul>
-      <li><strong>Theme buttons</strong> &mdash; three small buttons (<em>Light</em>, <em>Dark</em>, <em>Custom colours</em>) sit above the Import card and control the colour scheme. See <a href="#theme">Theme &amp; colours</a>.</li>
-      <li><strong>Import VMC.log</strong> &mdash; the drag-and-drop zone. After a successful parse it shows a &ldquo;VMC.log parsed &mdash; fields populated&rdquo; panel summarising what it found.</li>
-      <li><strong>Environment parameters</strong> &mdash; the form that drives sizing, grouped into Infrastructure, Backup policy, GFS retention, and Sizing &amp; deployment. A <strong>Reset</strong> button clears it.</li>
+      <li><strong>Theme buttons</strong> - three small buttons (<em>Light</em>, <em>Dark</em>, <em>Custom colours</em>) sit above the Import card and control the colour scheme. See <a href="#theme">Theme &amp; colours</a>.</li>
+      <li><strong>Import VMC.log</strong> - the drag-and-drop zone. After a successful parse it shows a &ldquo;VMC.log parsed - fields populated&rdquo; panel summarising what it found.</li>
+      <li><strong>Environment parameters</strong> - the form that drives sizing, grouped into Infrastructure, Backup policy, GFS retention, and Sizing &amp; deployment. A <strong>Reset</strong> button clears it.</li>
     </ul>
     <h3>Right column</h3>
     <ul>
-      <li><strong>Custom colour scheme panel</strong> &mdash; only visible in <em>Custom colours</em> mode, where it appears above the sizing card (and stacks below it on a narrow screen). See <a href="#theme">Theme &amp; colours</a>.</li>
-      <li><strong>Sizing recommendations</strong> &mdash; empty until you calculate; then it holds the headline sizing plus all 16 analysis tabs. The <strong>tab bar sits at the top of this panel as a sticky toolbar</strong> (v2.1.01) &mdash; it stays pinned while you scroll, so any tab is reachable from anywhere in a long report.</li>
+      <li><strong>Custom colour scheme panel</strong> - only visible in <em>Custom colours</em> mode, where it appears above the sizing card (and stacks below it on a narrow screen). See <a href="#theme">Theme &amp; colours</a>.</li>
+      <li><strong>Sizing recommendations</strong> - empty until you calculate; then it holds the headline sizing plus all 17 analysis tabs. The <strong>tab bar sits at the top of this panel as a sticky toolbar</strong> (v2.1.01) - it stays pinned while you scroll, so any tab is reachable from anywhere in a long report.</li>
     </ul>
     </section>
 
     <section id="theme" aria-labelledby="theme-h">
       <h2 id="theme-h">5a. Theme &amp; colours<a class="anchor" href="#theme" aria-label="Link to this section">#</a></h2>
 
-    <p>Three buttons above the Import card set the on-screen colour scheme. The tool opens in <strong>Dark</strong> by default. Your choice is remembered for next time where the browser allows it. Whatever you pick, <strong>PDF export always prints light</strong> for legibility &mdash; the theme only affects the screen.</p>
+    <p>Three buttons above the Import card set the on-screen colour scheme. The tool opens in <strong>Dark</strong> by default. Your choice is remembered for next time where the browser allows it. Whatever you pick, <strong>PDF export always prints light</strong> for legibility - the theme only affects the screen.</p>
 
     <h3>The three modes</h3>
     <ul>
-      <li><strong>Light</strong> &mdash; forces the light palette, ignoring your operating system&rsquo;s light/dark setting.</li>
-      <li><strong>Dark</strong> &mdash; forces the dark palette, ignoring the OS setting. This is the default.</li>
-      <li><strong>Custom colours</strong> &mdash; applies a palette you define, and opens the editor panel. Custom colours ignore light/dark entirely.</li>
+      <li><strong>Light</strong> - forces the light palette, ignoring your operating system&rsquo;s light/dark setting.</li>
+      <li><strong>Dark</strong> - forces the dark palette, ignoring the OS setting. This is the default.</li>
+      <li><strong>Custom colours</strong> - applies a palette you define, and opens the editor panel. Custom colours ignore light/dark entirely.</li>
     </ul>
 
     <h3>Building a custom scheme</h3>
-    <p>In <em>Custom colours</em> mode an editor appears in the right column with the full 18-colour palette &mdash; page and panel surfaces, text, borders, and the green/blue/amber/red/indigo status colours and their tints. Each entry has a live swatch and a <strong>hex-only</strong> text field.</p>
+    <p>In <em>Custom colours</em> mode an editor appears in the right column with the full 18-colour palette - page and panel surfaces, text, borders, and the green/blue/amber/red/indigo status colours and their tints. Each entry has a live swatch and a <strong>hex-only</strong> text field.</p>
     <ul>
       <li>Type a hex value (e.g. <code>#1c1c1a</code>) and leave the field (click away, or press <kbd>Enter</kbd>). The swatch updates and the change previews live.</li>
       <li><code>#rgb</code> shorthand and a missing leading <code>#</code> are accepted and expanded to <code>#rrggbb</code>; an invalid entry reverts to the last good value.</li>
@@ -373,17 +373,17 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
     </ul>
 
     <h3>Carrying a scheme between browsers</h3>
-    <p>A saved scheme lives in that one browser &mdash; browser storage does not travel between Chrome, Edge, Firefox, or Safari, or between machines. To move a scheme, use the <strong>scheme code</strong> controls in the editor:</p>
+    <p>A saved scheme lives in that one browser - browser storage does not travel between Chrome, Edge, Firefox, or Safari, or between machines. To move a scheme, use the <strong>scheme code</strong> controls in the editor:</p>
     <ul>
       <li><strong>Export code</strong> writes a compact code for the current colours; <strong>Copy</strong> puts it on the clipboard (or selects it so you can copy manually where the browser blocks clipboard access, such as opening the file directly from disk).</li>
-      <li><strong>Import</strong> takes a pasted code, fills the editor, and previews it &mdash; then click <strong>Save &amp; apply</strong> to keep it.</li>
+      <li><strong>Import</strong> takes a pasted code, fills the editor, and previews it - then click <strong>Save &amp; apply</strong> to keep it.</li>
     </ul>
-    <p>A code looks like <code>VA1-1c1c1a-242422-&hellip;</code> &mdash; the tag <code>VA1</code> followed by the 18 colours in order. Import is forgiving about spaces, line breaks, and upper/lower case, so a code that wrapped across lines in an email still pastes cleanly.</p>
+    <p>A code looks like <code>VA1-1c1c1a-242422-&hellip;</code> - the tag <code>VA1</code> followed by the 18 colours in order. Import is forgiving about spaces, line breaks, and upper/lower case, so a code that wrapped across lines in an email still pastes cleanly.</p>
     <p class="note">If you open the tool as a local file (<code>file://</code>) or in a private window, some browsers will not persist your choice across reloads. It still holds for the session; export a <strong>scheme code</strong> to carry it over, or use the hosted/deployed version for automatic persistence.</p>
     </section>
 
     <section id="step-1-import" aria-labelledby="step-1-import-h">
-      <h2 id="step-1-import-h">6. Step 1 — Import a VMC.log<a class="anchor" href="#step-1-import" aria-label="Link to this section">#</a></h2>
+      <h2 id="step-1-import-h">6. Step 1 - Import a VMC.log<a class="anchor" href="#step-1-import" aria-label="Link to this section">#</a></h2>
 
     <p>Drag the file onto the box or click to browse. On success:</p>
     <ul>
@@ -391,72 +391,74 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
       <li>A summary panel confirms the parse and shows key detected facts.</li>
       <li>The <strong>collection date/time</strong> of the latest run in the file is recorded (and later printed on the PDF).</li>
     </ul>
-    <p>If the file is not a Veeam log, stops before the job and repository sections, or comes from another Veeam product, you get a clear on-screen message instead of a report built from defaults &mdash; re-export the log or check you grabbed the right file.</p>
+    <p>If the file is not a Veeam log, stops before the job and repository sections, or comes from another Veeam product, you get a clear on-screen message instead of a report built from defaults - re-export the log or check you grabbed the right file.</p>
     </section>
 
     <section id="step-2-parameters" aria-labelledby="step-2-parameters-h">
-      <h2 id="step-2-parameters-h">7. Step 2 — Review the environment parameters<a class="anchor" href="#step-2-parameters" aria-label="Link to this section">#</a></h2>
+      <h2 id="step-2-parameters-h">7. Step 2 - Review the environment parameters<a class="anchor" href="#step-2-parameters" aria-label="Link to this section">#</a></h2>
 
     <p>Green fields came from the log; <strong>you can override any of them.</strong> Anything not stored in a <code>VMC.log</code> is left for you to enter. The groups:</p>
     <ul>
-      <li><strong>Infrastructure</strong> &mdash; Total VMs &middot; Source data (TB) &middot; Hosts &middot; Clusters &middot; Backup jobs &middot; Existing proxies.</li>
-      <li><strong>Backup policy (from VMC.log)</strong> &mdash; Retention (days) &middot; Daily change rate&nbsp;% &middot; Backup mode (forward / forever-forward incremental, active full + incrementals, synthetic full weekly, or reverse incremental).</li>
-      <li><strong>GFS retention (from VMC.log)</strong> &mdash; Daily &middot; Weekly &middot; Monthly &middot; Yearly restore points.</li>
-      <li><strong>Sizing &amp; deployment</strong> &mdash; Backup window (hours) and <strong>Proxy NIC speed</strong>.</li>
+      <li><strong>Infrastructure</strong> - Total VMs &middot; Source data (TB) &middot; Hosts &middot; Clusters &middot; Backup jobs &middot; Existing proxies.</li>
+      <li><strong>Backup policy (from VMC.log)</strong> - Retention (days) &middot; Daily change rate&nbsp;% &middot; Backup mode (forward / forever-forward incremental, active full + incrementals, synthetic full weekly, or reverse incremental).</li>
+      <li><strong>GFS retention (from VMC.log)</strong> - Daily &middot; Weekly &middot; Monthly &middot; Yearly restore points.</li>
+      <li><strong>Sizing &amp; deployment</strong> - Backup window (hours) and <strong>Proxy NIC speed</strong>.</li>
     </ul>
-    <p class="note">NIC link speed is <strong>not</strong> stored in <code>VMC.log</code>, so the adapter is detected but its speed must be set manually (1 GbE up to 100 GbE, or &ldquo;Not applicable&rdquo; for HotAdd/SAN). Set this to match your actual proxy hardware &mdash; it directly affects the throughput model.</p>
+    <p class="note">NIC link speed is <strong>not</strong> stored in <code>VMC.log</code>, so the adapter is detected but its speed must be set manually (1 GbE up to 100 GbE, or &ldquo;Not applicable&rdquo; for HotAdd/SAN). Set this to match your actual proxy hardware - it directly affects the throughput model.</p>
     <p>A couple of policy fields are version-aware. <strong>Reverse incremental</strong> is flagged as legacy when you are in v13 mode (see <a href="#version-toggle">v12.x vs v13.x</a>).</p>
     </section>
 
     <section id="step-3-generate" aria-labelledby="step-3-generate-h">
-      <h2 id="step-3-generate-h">8. Step 3 — Generate recommendations<a class="anchor" href="#step-3-generate" aria-label="Link to this section">#</a></h2>
+      <h2 id="step-3-generate-h">8. Step 3 - Generate recommendations<a class="anchor" href="#step-3-generate" aria-label="Link to this section">#</a></h2>
 
     <p>Click <strong>Provide recommendations</strong>. The right panel fills with:</p>
     <ul>
       <li>Headline sizing (proxies, repository capacity, backup-server resources, VSA where relevant).</li>
-      <li>The 16 analysis tabs (next section), each with counts/badges where the log surfaced something noteworthy.</li>
+      <li>The 17 analysis tabs (next section), each with counts/badges where the log surfaced something noteworthy.</li>
     </ul>
-    <p>Re-run it any time after changing a field &mdash; it recalculates from the current form values. Running a calculation is also what <strong>enables the Export PDF button</strong>.</p>
+    <p>Re-run it any time after changing a field - it recalculates from the current form values. Running a calculation is also what <strong>enables the Export PDF button</strong>.</p>
     </section>
 
     <section id="results-tabs" aria-labelledby="results-tabs-h">
-      <h2 id="results-tabs-h">9. Reading the results: the 16 tabs<a class="anchor" href="#results-tabs" aria-label="Link to this section">#</a></h2>
+      <h2 id="results-tabs-h">9. Reading the results: the 17 tabs<a class="anchor" href="#results-tabs" aria-label="Link to this section">#</a></h2>
 
     <p>Tabs carry small badges/counts when there is something to flag (for example a replication count, a malware count, or the number of BP findings). Tabs in app order:</p>
     <div class="tablewrap">
   <table>
     <thead><tr><th class="c">#</th><th>Tab</th><th>What it shows</th></tr></thead>
     <tbody>
-          <tr><td class="c">1</td><td class="t">VSA</td><td>Sizing for the Veeam Software Appliance. v13-only — in v12 mode it tells you to use VBR Windows instead.</td></tr>
+          <tr><td class="c">1</td><td class="t">VSA</td><td>Sizing for the Veeam Software Appliance. v13-only - in v12 mode it tells you to use VBR Windows instead.</td></tr>
           <tr><td class="c">2</td><td class="t">VBR Windows</td><td>Sizing for a Windows-based backup server.</td></tr>
           <tr><td class="c">3</td><td class="t">Proxy BP</td><td>Proxy sizing and best-practice guidance (count, transport mode, concurrency).</td></tr>
           <tr><td class="c">4</td><td class="t">Repository</td><td>Per-repository detail: type, immutability (incl. Hardened Linux and Veeam Data Cloud), task limits, per-VM chains, dedup/compression flags.</td></tr>
           <tr><td class="c">5</td><td class="t">Retention</td><td>Short-term retention plus the GFS (daily/weekly/monthly/yearly) picture, with a <strong>retention-by-job-type</strong> summary (v1.1.0).</td></tr>
           <tr><td class="c">6</td><td class="t">Replication</td><td>Replication jobs and failover plans.</td></tr>
-          <tr><td class="c">7</td><td class="t">All jobs</td><td>Every parsed job across all types, including orphaned/disabled jobs that create no restore points. A <strong>Jobs-by-type</strong> summary (v1.1.0) classifies jobs into friendly names with encryption, GFS and retention broken out per type.</td></tr>
+          <tr><td class="c">7</td><td class="t">All jobs</td><td>Every parsed job across all types, including orphaned/disabled jobs that create no restore points. A <strong>Jobs-by-type</strong> summary (v1.1.0) classifies jobs into friendly names with GFS and retention broken out per type (encryption by job type moved to <strong>Security posture</strong> in v4.0).</td></tr>
           <tr><td class="c">8</td><td class="t">Cloud Connect</td><td>VCSP provider or tenant detail when the server has a Cloud Connect role.</td></tr>
           <tr><td class="c">9</td><td class="t">Malware</td><td>Malware-detection events broken down by type, source, state and severity, with file-extension detail.</td></tr>
-          <tr><td class="c">10</td><td class="t">Settings</td><td>Configuration findings (warnings) — MFA, config-backup encryption and similar global settings.</td></tr>
+          <tr><td class="c">10</td><td class="t">Settings</td><td>Configuration findings (warnings) - compression, block size, CBT, backup copy, GFS and similar job and global settings. Security settings moved to <strong>Security posture</strong> in v4.0.</td></tr>
           <tr><td class="c">11</td><td class="t">BP Review</td><td>The consolidated best-practice / security review and overall BP score, a <strong>Resilience scorecard</strong> (v2.6), and the <strong>Security &amp; Compliance Analyzer</strong> results recorded in the log (v2.5).</td></tr>
           <tr><td class="c">12</td><td class="t">Agents</td><td>Veeam Agent protection with a <strong>licence cross-check</strong> (v1.1.0): managed Server / Workstation agents (Server = 1 instance, Workstation = 0.33) and standalone agents, reconciled against the licensed agent instances. Perpetual (socket) licences include at most 6 agent instances (fewer if the licence has fewer sockets); agents inside VMs on socket-licensed hosts use the socket instead, and a finding fires when detected agents exceed the allowance (v2.2.1).</td></tr>
-          <tr><td class="c">13</td><td class="t">Tape</td><td>Existing tape infrastructure (servers, drives, libraries, media pools), a <strong>media pool / cartridge inventory</strong> (shown even when media exists with no active tape job &mdash; imported / retired estates), <strong>scored tape best-practice checks</strong> (cleaning, encryption, air&nbsp;gap, free media, manual jobs, notifications, WORM, parallel drives, GFS, compression), and a single GFS tape-job sizing that defaults to the <strong>LTO generation detected from the drive model</strong> (v2.1.01).</td></tr>
-          <tr><td class="c">14</td><td class="t">Infrastructure</td><td>One-screen inventory mapping Veeam BP design areas to what was parsed, a security-posture summary (MFA / immutability / encryption), a <strong>Security advisories</strong> table (v2.3) for the detected build, an <strong>Upgrade readiness</strong> check (v2.4) for v12 servers, and an <strong>Encryption posture</strong> section (v2.2) covering at-rest and in-transit encryption across three tiers &mdash; infrastructure summary, per backup job with retention, and per repository &mdash; with remediation KB links.</td></tr>
+          <tr><td class="c">13</td><td class="t">Tape</td><td>Existing tape infrastructure (servers, drives, libraries, media pools), a <strong>media pool / cartridge inventory</strong> (shown even when media exists with no active tape job - imported / retired estates), <strong>scored tape best-practice checks</strong> (cleaning, air&nbsp;gap, free media, manual jobs, notifications, WORM, parallel drives, GFS, compression), and a single GFS tape-job sizing that defaults to the <strong>LTO generation detected from the drive model</strong> (v2.1.01).</td></tr>
+          <tr><td class="c">14</td><td class="t">Infrastructure</td><td>One-screen inventory mapping Veeam BP design areas to what was parsed, and an <strong>Upgrade readiness</strong> check (v2.4) for v12 servers. In v4.0 the security summary, the <strong>Encryption posture</strong> section and the <strong>Security advisories</strong> table moved to <strong>Security posture</strong>.</td></tr>
           <tr><td class="c">15</td><td class="t">Licensing</td><td>Licences consumed vs available with a headroom gauge, per-workload breakdown, capacity (VUL) usage, and renewal/expiry advisories. <strong>Perpetual (socket)</strong> licences also show socket consumption (v1.1.0).</td></tr>
-            <tr><td class="c">16</td><td class="t">Resiliency map</td><td>A diagram of every job, the repository it writes to, and the backup copy flows between repositories &mdash; drawn on demand via a <strong>Draw map</strong> button. Repository boxes are coloured by type; replica jobs use a dashed metadata edge because their VM data lands on a host, not the repository. <strong>Tape jobs now appear as a tape-archive terminus</strong> with an edge from each feeding repository (v2.1.01). Surfaces idle repositories, missing copy flows and return-copy cycles. Optionally enriched by a PowerShell capture (see &sect;9a).</td></tr>
+            <tr><td class="c">16</td><td class="t">Resiliency map</td><td>A diagram of every job, the repository it writes to, and the backup copy flows between repositories - drawn on demand via a <strong>Draw map</strong> button. Repository boxes are coloured by type; replica jobs use a dashed metadata edge because their VM data lands on a host, not the repository. <strong>Tape jobs now appear as a tape-archive terminus</strong> with an edge from each feeding repository (v2.1.01). Surfaces idle repositories, missing copy flows and return-copy cycles. Optionally enriched by a PowerShell capture (see &sect;9a).</td></tr>
+          <tr><td class="c">17</td><td class="t">Security posture</td><td><strong>New in v4.0.</strong> Every security setting in one place: the backup server build against <strong>13.1</strong>, <strong>FIPS-compliant mode</strong> (with advice when it is off), <strong>Post-Quantum Cryptography</strong> (on by default from 13.1 unless FIPS mode is on; worked out from the build and FIPS mode because VMC.log does not record it), encryption of backup jobs, job types, configuration backup, capacity tier, tape, Cloud Connect jobs and network traffic, MFA, auto logoff, immutability, malware scanning, the encryption posture, the security advisories for the build, the Security &amp; Compliance Analyzer results, and Help Center links.</td></tr>
     </tbody>
   </table>
 </div>
-    <p class="callout-inline"><strong>On protection coverage (reworked in v2.1.01):</strong> coverage now counts <strong>combined protection &mdash; backup + replica + agent</strong> &mdash; against the discovered infrastructure VMs, and applies a <strong>reliability gate</strong>. When the per-job VM counts are ambiguous (they exceed the discovered VM total because of overlapping or host/cluster-level jobs, or an active job holds backup data but does not enumerate its VMs) the tool <strong>withholds the percentage and shows a floor&ndash;ceiling range with the reason</strong>, rather than reporting a confidently wrong number in either direction. A replica-first estate is therefore no longer mislabelled &ldquo;unprotected&rdquo;, and overlapping jobs no longer read as a false 100%. Where the log carries the authoritative <em>Job&nbsp;type&nbsp;counts</em> section (VMware / Hyper-V), the estimate is cross-checked against it; backup-<em>copy</em> jobs are excluded from primary coverage (they copy existing restore points rather than protecting new VMs). For the exact list of unprotected VMs, always use the <strong>Veeam ONE Protected VMs</strong> report.</p>
+    <p class="callout-inline"><strong>On protection coverage (reworked in v2.1.01):</strong> coverage now counts <strong>combined protection - backup + replica + agent</strong> - against the discovered infrastructure VMs, and applies a <strong>reliability gate</strong>. When the per-job VM counts are ambiguous (they exceed the discovered VM total because of overlapping or host/cluster-level jobs, or an active job holds backup data but does not enumerate its VMs) the tool <strong>withholds the percentage and shows a floor&ndash;ceiling range with the reason</strong>, rather than reporting a confidently wrong number in either direction. A replica-first estate is therefore no longer mislabelled &ldquo;unprotected&rdquo;, and overlapping jobs no longer read as a false 100%. Where the log carries the authoritative <em>Job&nbsp;type&nbsp;counts</em> section (VMware / Hyper-V), the estimate is cross-checked against it; backup-<em>copy</em> jobs are excluded from primary coverage (they copy existing restore points rather than protecting new VMs). For the exact list of unprotected VMs, always use the <strong>Veeam ONE Protected VMs</strong> report.</p>
     <p class="callout-inline"><strong>New in v1.1.0:</strong> a per-job-type breakout (All jobs &amp; Retention) classifies every job into a friendly name with encryption, GFS and retention shown per type; the Agents tab cross-checks detected agents against the licensed instances (Server = 1, Workstation = 0.33, standalone agents counted); and the Licensing tab surfaces socket consumption for Perpetual licences. The BP Review encryption finding is now per type, so unencrypted Backup <em>copy</em> jobs are flagged too.</p>
-    <p class="callout-inline"><strong>New in v2.0:</strong> the Repositories tab now lists repository types that earlier versions silently dropped &mdash; Veeam Data Cloud (v2), all External repositories, and repositories that were offline when the log was collected (shown as <em>offline</em>). Storage-snapshot-only repositories are listed with <em>n/a</em> capacity, because they hold no backup files. Where the log&rsquo;s own type summary counts a repository that the log never enumerates, the tool reports the gap rather than hiding it. The Network Interfaces panel now also reports each adapter&rsquo;s MTU, flagging reduced (tunnelled), jumbo and mixed MTU configurations. A new <strong>Resiliency map</strong> tab draws where every job writes and how backup copy jobs move data between repositories, and highlights repositories that are configured but receive no jobs at all. The diagram is drawn on demand &mdash; press <em>Draw map</em> on that tab &mdash; so a large estate does not slow down the initial upload.</p>
-    <p class="callout-inline"><strong>New in v2.1.01:</strong> the <strong>Tape</strong> tab gains a media pool / cartridge inventory (reported even when tape media exists with no active job), a set of scored tape best-practice checks, and a capacity estimate that defaults to the LTO generation detected from the drive model &mdash; with the PDF export following the on-screen generation. Tape jobs now render on the <strong>Resiliency map</strong> as a tape-archive terminus. <strong>Protection coverage</strong> was reworked to count combined backup + replica + agent protection with a reliability gate that withholds the figure when per-job counts are ambiguous (see the note under &sect;9). The tab bar is now a sticky toolbar at the top of the results panel.</p>
-    <p class="callout-inline"><strong>New in v3.0 (major release):</strong> <strong>Fast Clone sizing</strong> &mdash; repositories that report Fast Clone (ReFS block cloning / XFS reflink) get a second <em>with Fast Clone</em> total on the Repository tab, because synthetic and GFS fulls on those volumes reference existing blocks; the logical size stays the planning figure. <strong>Platform support</strong> &mdash; load the <code>VeeamAdvisor-MapCapture.ps1</code> output with the log and the Infrastructure tab checks each ESXi, vCenter and Hyper-V host against the supported versions for your VBR release (the log itself does not record host versions); the captured patch level also settles security fixes that do not change the build number. <strong>Version-correct links</strong> &mdash; with the toggle on v12, Help Center links open Veeam&rsquo;s archived v12 copy of the same page. All checks still run entirely in your browser.</p>
+    <p class="callout-inline"><strong>New in v2.0:</strong> the Repositories tab now lists repository types that earlier versions silently dropped - Veeam Data Cloud (v2), all External repositories, and repositories that were offline when the log was collected (shown as <em>offline</em>). Storage-snapshot-only repositories are listed with <em>n/a</em> capacity, because they hold no backup files. Where the log&rsquo;s own type summary counts a repository that the log never enumerates, the tool reports the gap rather than hiding it. The Network Interfaces panel now also reports each adapter&rsquo;s MTU, flagging reduced (tunnelled), jumbo and mixed MTU configurations. A new <strong>Resiliency map</strong> tab draws where every job writes and how backup copy jobs move data between repositories, and highlights repositories that are configured but receive no jobs at all. The diagram is drawn on demand - press <em>Draw map</em> on that tab - so a large estate does not slow down the initial upload.</p>
+    <p class="callout-inline"><strong>New in v2.1.01:</strong> the <strong>Tape</strong> tab gains a media pool / cartridge inventory (reported even when tape media exists with no active job), a set of scored tape best-practice checks, and a capacity estimate that defaults to the LTO generation detected from the drive model - with the PDF export following the on-screen generation. Tape jobs now render on the <strong>Resiliency map</strong> as a tape-archive terminus. <strong>Protection coverage</strong> was reworked to count combined backup + replica + agent protection with a reliability gate that withholds the figure when per-job counts are ambiguous (see the note under &sect;9). The tab bar is now a sticky toolbar at the top of the results panel.</p>
+    <p class="callout-inline"><strong>New in v4.0 (major release):</strong> a <strong>Security posture</strong> tab gathers every security setting: FIPS mode, Post-Quantum Cryptography and whether the log is from VBR 13.1 or later, plus the encryption, MFA, immutability, malware-scan, security-advisory and Security &amp; Compliance Analyzer results that used to sit on the Settings, Infrastructure and BP Review tabs (each of those now points to it). BP Review findings and the score are unchanged.</p>
+    <p class="callout-inline"><strong>New in v3.0 (major release):</strong> <strong>Fast Clone sizing</strong> - repositories that report Fast Clone (ReFS block cloning / XFS reflink) get a second <em>with Fast Clone</em> total on the Repository tab, because synthetic and GFS fulls on those volumes reference existing blocks; the logical size stays the planning figure. <strong>Platform support</strong> - load the <code>VeeamAdvisor-MapCapture.ps1</code> output with the log and the Infrastructure tab checks each ESXi, vCenter and Hyper-V host against the supported versions for your VBR release (the log itself does not record host versions); the captured patch level also settles security fixes that do not change the build number. <strong>Version-correct links</strong> - with the toggle on v12, Help Center links open Veeam&rsquo;s archived v12 copy of the same page. All checks still run entirely in your browser.</p>
     <p class="callout-inline"><strong>New in v2.6:</strong> a <strong>Resilience scorecard</strong> at the top of the BP Review tab (and in the PDF) summarises seven areas against the 3-2-1 rule and the Security &amp; Compliance Analyzer: offsite copy, immutable or offline media, backup encryption, configuration backup, MFA, malware detection and SureBackup recovery verification. Each row shows <em>Met</em>, <em>Partly met</em>, <em>Not met</em> or <em>Not in log</em>, says what the log shows, and links down to the finding that covers it. It is a summary of existing checks and does not change the BP score. Four-eyes authorization is not recorded in VMC.log, so it is listed as a console check.</p>
-    <p class="callout-inline"><strong>New in v2.5:</strong> the <strong>Security &amp; Compliance Analyzer</strong> results recorded in the log are shown in full on the BP Review tab and in the PDF. Every rule key in the v13 Analyzer is recognised &mdash; including the Linux / Veeam Software Appliance checks such as Secure Boot, SELinux, auditd and FIPS mode &mdash; and shown with Veeam&rsquo;s own title, what Veeam checks, why it matters and a Help Center link. Each check is labelled with the Analyzer list it belongs to (Windows, Linux / appliance, or both). <em>Suppressed</em> and <em>Unable to detect</em> checks are listed for review, passed checks are counted, and any key the tool does not recognise is shown with its raw name rather than hidden.</p>
+    <p class="callout-inline"><strong>New in v2.5:</strong> the <strong>Security &amp; Compliance Analyzer</strong> results recorded in the log are shown in full on the BP Review tab and in the PDF. Every rule key in the v13 Analyzer is recognised - including the Linux / Veeam Software Appliance checks such as Secure Boot, SELinux, auditd and FIPS mode - and shown with Veeam&rsquo;s own title, what Veeam checks, why it matters and a Help Center link. Each check is labelled with the Analyzer list it belongs to (Windows, Linux / appliance, or both). <em>Suppressed</em> and <em>Unable to detect</em> checks are listed for review, passed checks are counted, and any key the tool does not recognise is shown with its raw name rather than hidden.</p>
     <p class="callout-inline"><strong>New in v2.4:</strong> for a <strong>v12</strong> server, the log is checked against the Veeam v13 <strong>Upgrade Checklist</strong>. The Infrastructure tab lists <em>blockers</em> (a build below 12.3.1.1139, which cannot be upgraded to v13 directly; a support contract that ends before the v13 build&rsquo;s release date), <em>actions</em> (upgrade Veeam ONE, Enterprise Manager and Veeam Backup for Microsoft 365 first; disable CDP policies; backup server below 8 cores / 16 GB; enterprise plug-ins below 12.3.2.4165; Cloud Connect tenant minimums; take an encrypted configuration backup) and <em>checks</em> the log cannot confirm (agent versions, vSphere 7.0+, file copy and file to tape jobs, reverse incremental, SOBR immutability), plus a list of items to confirm by hand. A BP Review finding summarises the counts and the PDF has a matching section. The checklist is built into the tool; nothing is looked up online, and it does not replace working through the full Veeam checklist.</p>
     <p class="callout-inline"><strong>New in v2.3:</strong> the backup server&rsquo;s build number is checked against Veeam&rsquo;s published <strong>security advisories</strong>. A BP Review finding (critical when any CVE scored CVSS 9.0 or higher applies), a <strong>Security advisories</strong> table on the Infrastructure tab (advisory, CVE, CVSS, issue, fixed build) and a PDF section show which advisories apply and the latest build to update to. CVEs are filtered by deployment type (Windows server vs Veeam Software Appliance). The advisory data is built into the tool at release time and dated; nothing is looked up online. When the data is more than 90 days old the tool says so, because newer advisories may exist.</p>
-    <p class="callout-inline"><strong>New in v2.2.1 (accuracy corrections):</strong> sizing and findings re-checked against the v13 Help Center. Notable changes: <em>Remove deleted items data</em> is now reported correctly (it purges data for VMs no longer processed &mdash; when off, that data is kept); WAN accelerators are no longer called deprecated; Proxmox / Nutanix AHV / KVM are sized as workers (6 vCPU / 6 GB per 4 tasks); several Security &amp; Compliance Analyzer items now describe the real check (NBDSSL host-to-proxy encryption, manual trust of unknown Linux hosts, Enterprise Manager password loss protection); inline scan is a global Malware Detection setting; VSA Disk 1 follows the Help Center workload bands; concurrent jobs are no longer inflated; and the Backup Map PNG / PDF image now works under the site&rsquo;s Content-Security-Policy. See CHANGELOG.md for the full list.</p>
-    <p class="callout-inline"><strong>New in v2.2:</strong> a three-tier <strong>Encryption posture</strong> section on the Infrastructure tab &mdash; an at-rest / in-transit summary, per backup job (paired with retention, so an unencrypted long-retention job stands out), and per repository (immutability). Each item that is off links to the fix in the Veeam KB. In-transit is reported only as Disabled or Not-flagged, never a confirmed &ldquo;on&rdquo;, because the log records it only when Veeam&rsquo;s BPA flags it off; per-repository shows immutability because VMC.log carries no per-repository storage-encryption field.</p>
+    <p class="callout-inline"><strong>New in v2.2.1 (accuracy corrections):</strong> sizing and findings re-checked against the v13 Help Center. Notable changes: <em>Remove deleted items data</em> is now reported correctly (it purges data for VMs no longer processed - when off, that data is kept); WAN accelerators are no longer called deprecated; Proxmox / Nutanix AHV / KVM are sized as workers (6 vCPU / 6 GB per 4 tasks); several Security &amp; Compliance Analyzer items now describe the real check (NBDSSL host-to-proxy encryption, manual trust of unknown Linux hosts, Enterprise Manager password loss protection); inline scan is a global Malware Detection setting; VSA Disk 1 follows the Help Center workload bands; concurrent jobs are no longer inflated; and the Backup Map PNG / PDF image now works under the site&rsquo;s Content-Security-Policy. See CHANGELOG.md for the full list.</p>
+    <p class="callout-inline"><strong>New in v2.2:</strong> a three-tier <strong>Encryption posture</strong> section on the Infrastructure tab - an at-rest / in-transit summary, per backup job (paired with retention, so an unencrypted long-retention job stands out), and per repository (immutability). Each item that is off links to the fix in the Veeam KB. In-transit is reported only as Disabled or Not-flagged, never a confirmed &ldquo;on&rdquo;, because the log records it only when Veeam&rsquo;s BPA flags it off; per-repository shows immutability because VMC.log carries no per-repository storage-encryption field.</p>
     </section>
 
     <section id="backup-map" aria-labelledby="backup-map-h">
@@ -464,39 +466,39 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
       <p>The <strong>Resiliency map</strong> tab draws where each job writes and how backup copy jobs move data between repositories. It is drawn on demand: open the tab and press <strong>Draw map</strong>. A large estate can produce a tall diagram, so deferring it keeps the initial upload fast.</p>
       <ul>
         <li><strong>Job nodes</strong> sit in a column to the left of the repository they write to, so each arrow is a short hop. Above 40 jobs the individual nodes are replaced by aggregate counts inside the repository boxes, and the per-repository breakdown moves to the table beneath.</li>
-        <li><strong>Repository boxes</strong> are coloured by type &mdash; local/block, object storage, or scale-out.</li>
+        <li><strong>Repository boxes</strong> are coloured by type - local/block, object storage, or scale-out.</li>
         <li><strong>Replica jobs</strong> draw a dashed <em>metadata</em> edge into their repository. A replica writes only metadata and digests there; the replicated VM lands on a target host. <code>VMC.log</code> does not record that host, so the destination is drawn as an explicit &ldquo;not named in VMC.log&rdquo; node unless you enrich the map (below).</li>
         <li><strong>Backup copy flows</strong> run as arrows between repositories. A return copy (a repository that both sends and receives) is drawn as a dashed amber arrow.</li>
-        <li><strong>Tape archive</strong> (v2.1.01) appears as a terminus node with an edge from each repository that feeds a VM-to-tape job. The edge is solid when a PowerShell capture resolved the source jobs, and dashed (with a warning) when it was inferred from a single VM-to-tape job. File-to-tape jobs are shown as a separate ingress, since they source from files rather than a repository. With two or more VM-to-tape jobs and no capture the tool does <em>not</em> guess the repository edges &mdash; run the capture for exact resolution.</li>
+        <li><strong>Tape archive</strong> (v2.1.01) appears as a terminus node with an edge from each repository that feeds a VM-to-tape job. The edge is solid when a PowerShell capture resolved the source jobs, and dashed (with a warning) when it was inferred from a single VM-to-tape job. File-to-tape jobs are shown as a separate ingress, since they source from files rather than a repository. With two or more VM-to-tape jobs and no capture the tool does <em>not</em> guess the repository edges - run the capture for exact resolution.</li>
       </ul>
-      <p><strong>Individual jobs per repository.</strong> Below the diagram, the repository table lists every repository that receives jobs. <strong>Click any row</strong> to expand the individual jobs writing to it, with full per-job detail: job ID (or real name if a PowerShell capture was loaded), type, platform, source data size, retention, encryption, schedule, and last result. This works regardless of the diagram&rsquo;s 40-job threshold &mdash; so on a large estate where the diagram shows only aggregate counts, you can still drill into any repository&rsquo;s jobs. The same per-repository job listing appears in the PDF export.</p>
+      <p><strong>Individual jobs per repository.</strong> Below the diagram, the repository table lists every repository that receives jobs. <strong>Click any row</strong> to expand the individual jobs writing to it, with full per-job detail: job ID (or real name if a PowerShell capture was loaded), type, platform, source data size, retention, encryption, schedule, and last result. This works regardless of the diagram&rsquo;s 40-job threshold - so on a large estate where the diagram shows only aggregate counts, you can still drill into any repository&rsquo;s jobs. The same per-repository job listing appears in the PDF export.</p>
       <p>The tab also reports <strong>idle repositories</strong> (configured but targeted by no job), the <strong>absence of any backup copy flow</strong>, and any <strong>return-copy cycles</strong>. The map is included as a page in the PDF export: the diagram (drawn in light colours) followed by the same detail as tables.</p>
 
       <h3>Enriching the map with a PowerShell capture</h3>
-      <p><code>VMC.log</code> cannot record several things the map wants: job <strong>names</strong> (it stores GUIDs only), replica <strong>target hosts</strong> (it stores nothing), whether a replica points at a host that still <strong>exists</strong>, and the <strong>source backup jobs behind each VM-to-tape job</strong> (it stores a count, not the job IDs, so multi-job tape edges cannot be drawn from the log alone). The companion script <code>VeeamAdvisor-MapCapture.ps1</code> collects exactly these from a live VBR server. It is <strong>read-only</strong> &mdash; it runs only <code>Get-VBR&hellip;</code> cmdlets and changes nothing.</p>
+      <p><code>VMC.log</code> cannot record several things the map wants: job <strong>names</strong> (it stores GUIDs only), replica <strong>target hosts</strong> (it stores nothing), whether a replica points at a host that still <strong>exists</strong>, and the <strong>source backup jobs behind each VM-to-tape job</strong> (it stores a count, not the job IDs, so multi-job tape edges cannot be drawn from the log alone). The companion script <code>VeeamAdvisor-MapCapture.ps1</code> collects exactly these from a live VBR server. It is <strong>read-only</strong> - it runs only <code>Get-VBR&hellip;</code> cmdlets and changes nothing.</p>
       <ol>
         <li>On the Resiliency map tab, click <strong>Download MapCapture.ps1</strong>.</li>
         <li>Run it on the VBR server (or with the Veeam console open), ideally in the same window as the <code>VMC.log</code> collection so the object IDs line up. It writes a <code>.txt</code> capture file.</li>
         <li>Back in the tool, click <strong>Upload capture output</strong> and choose that <code>.txt</code>. You can upload the log and the capture in either order.</li>
       </ol>
-      <p>Once enriched, job nodes show their real names, replica destinations resolve to real hosts (drawn with a solid border), and any replica targeting a <strong>deleted host</strong> is flagged in red with a warning &mdash; a job configured against infrastructure that no longer exists. The capture is matched to the log by job ID, so a capture from a different server is detected and ignored rather than applied to the wrong environment, including for the platform-support check. The PDF header names the log and the capture it was built from.</p>
+      <p>Once enriched, job nodes show their real names, replica destinations resolve to real hosts (drawn with a solid border), and any replica targeting a <strong>deleted host</strong> is flagged in red with a warning - a job configured against infrastructure that no longer exists. The capture is matched to the log by job ID, so a capture from a different server is detected and ignored rather than applied to the wrong environment, including for the platform-support check. The PDF header names the log and the capture it was built from.</p>
     </section>
 
     <section id="export-pdf" aria-labelledby="export-pdf-h">
       <h2 id="export-pdf-h">10. Exporting a PDF report<a class="anchor" href="#export-pdf" aria-label="Link to this section">#</a></h2>
 
-    <p>Once you have calculated, click <strong>Export PDF</strong> (top bar). The report includes both the <strong>date it was generated</strong> and the <strong>data-collection date</strong> from the log, so a reader can tell how current it is. The report flows continuously &mdash; headings stay with their tables and content blocks do not split awkwardly across pages.</p>
+    <p>Once you have calculated, click <strong>Export PDF</strong> (top bar). The report includes both the <strong>date it was generated</strong> and the <strong>data-collection date</strong> from the log, so a reader can tell how current it is. The report flows continuously - headings stay with their tables and content blocks do not split awkwardly across pages.</p>
     <p class="note"><strong>Pick the right print destination.</strong> In the print dialog, choose <strong>&ldquo;Save as PDF&rdquo;</strong> (Chrome&rsquo;s built-in option). This produces a vector, searchable, roughly 4&times; smaller file. Avoid <strong>&ldquo;Microsoft Print to PDF&rdquo;</strong>, which rasterises the page into a large, image-only PDF.</p>
     </section>
 
     <section id="version-toggle" aria-labelledby="version-toggle-h">
-      <h2 id="version-toggle-h">11. v12.x vs v13.x — the version toggle<a class="anchor" href="#version-toggle" aria-label="Link to this section">#</a></h2>
+      <h2 id="version-toggle-h">11. v12.x vs v13.x - the version toggle<a class="anchor" href="#version-toggle" aria-label="Link to this section">#</a></h2>
 
     <p>The toggle in the top bar tells Veeam Advisor which VBR generation you are sizing for, and it changes some guidance:</p>
     <ul>
       <li><strong>VSA (Veeam Software Appliance)</strong> requires <strong>v13</strong>. In v12 mode the VSA tab is unavailable and points you to <em>VBR Windows</em>.</li>
       <li><strong>Reverse incremental</strong> is deprecated for <strong>new</strong> jobs in v13. It stays selectable so you can size existing upgraded/legacy jobs, but new jobs should use forward incremental, active full, or synthetic full.</li>
-      <li>Running v12 surfaces a note that v13-only features &mdash; the Veeam Software Appliance (VSA), backup server High Availability, and several newer Security &amp; Compliance Analyzer checks &mdash; are not available, with a pointer toward planning an upgrade. Hardened Linux repositories and immutability already exist in v12.</li>
+      <li>Running v12 surfaces a note that v13-only features - the Veeam Software Appliance (VSA), backup server High Availability, and several newer Security &amp; Compliance Analyzer checks - are not available, with a pointer toward planning an upgrade. Hardened Linux repositories and immutability already exist in v12.</li>
     </ul>
     <p>Set it to match the environment you are actually advising on <strong>before</strong> you calculate.</p>
     </section>
@@ -511,13 +513,13 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
       <dt>My PDF is huge and the text is not selectable.</dt>
       <dd>You printed via <em>Microsoft Print to PDF</em>. Re-export using Chrome&rsquo;s <em>Save as PDF</em>.</dd>
       <dt>Nothing populated after I loaded the file.</dt>
-      <dd>Make sure it is an actual <code>VMC.log</code> (<code>.log</code> / <code>.txt</code> / RTF) from VBR 12.x/13.x. A malformed file shows an error message &mdash; re-collect and try again, or use the PowerShell companion to pull data live.</dd>
+      <dd>Make sure it is an actual <code>VMC.log</code> (<code>.log</code> / <code>.txt</code> / RTF) from VBR 12.x/13.x. A malformed file shows an error message - re-collect and try again, or use the PowerShell companion to pull data live.</dd>
       <dt>NIC speed looks wrong / the throughput numbers seem off.</dt>
       <dd>NIC link speed is not recorded in <code>VMC.log</code>. Set <strong>Proxy NIC speed</strong> manually to match your hardware, then recalculate.</dd>
       <dt>It says VSA is not available.</dt>
       <dd>You are in <strong>v12.x</strong> mode. Toggle to <strong>v13.x</strong> (VSA is v13-only), or size with the <em>VBR Windows</em> tab for your current version.</dd>
       <dt>Does the tool look up security advisories online?</dt>
-      <dd>No. The advisory data (from the public Veeam security advisories and KB2680) is built into the tool when a new version is released, and the date is shown next to the results. The page is blocked from making network requests. If the data is more than 90 days old the tool warns that newer advisories may exist &mdash; check the latest Veeam security advisories before relying on a clean result.</dd>
+      <dd>No. The advisory data (from the public Veeam security advisories and KB2680) is built into the tool when a new version is released, and the date is shown next to the results. The page is blocked from making network requests. If the data is more than 90 days old the tool warns that newer advisories may exist - check the latest Veeam security advisories before relying on a clean result.</dd>
       <dt>The Platform support section asks me to run MapCapture. Why?</dt>
       <dd><code>VMC.log</code> lists the hosts but not their ESXi, vCenter or Hyper-V versions. Run <code>VeeamAdvisor-MapCapture.ps1</code> on the backup server (it only reads), then load its output file together with the log. Versions it cannot read are shown as <em>Check</em> rather than guessed.</dd>
       <dt>With the toggle on v12, some Help links still open v13 pages.</dt>
@@ -525,29 +527,29 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
       <dt>Why is my tape copy only &ldquo;Partly met&rdquo; on the resilience scorecard?</dt>
       <dd>Veeam&rsquo;s 3-2-1 guidance counts backup to tape and capacity-tier copies, but the log cannot show that they cover every backup, or that the tapes are removed from the library (offline) or WORM. Confirm both, then treat the row as met.</dd>
       <dt>The Analyzer section lists a check as &ldquo;Suppressed&rdquo;. Is that a problem?</dt>
-      <dd>Not necessarily. Someone excluded that check in the console (Security &amp; Compliance &rarr; Suppress), so the console no longer reports it. Make sure each exclusion is intentional &mdash; for example Remote Desktop Services kept on because a Cloud Connect provider uses RDP &mdash; and documented.</dd>
+      <dd>Not necessarily. Someone excluded that check in the console (Security &amp; Compliance &rarr; Suppress), so the console no longer reports it. Make sure each exclusion is intentional - for example Remote Desktop Services kept on because a Cloud Connect provider uses RDP - and documented.</dd>
       <dt>Why does Upgrade readiness say &ldquo;Check&rdquo; for my agents or vSphere hosts?</dt>
       <dd>VMC.log records that agents and VMware hosts are present, but not their versions. The item tells you which versions stop working after the upgrade; confirm them in the console before upgrading.</dd>
       <dt>How current is the security-advisory data?</dt>
-      <dd>The date is shown next to the results (&ldquo;advisory data as of&rdquo;). The hosting repository re-checks Veeam&rsquo;s published advisories and latest builds every day and prepares an update whenever a new advisory or build appears; the page is updated when that update is reviewed and published. Your log is never sent anywhere for this &mdash; the check always runs against the copy inside the page. If the date is more than 90 days old, the tool warns you.</dd>
+      <dd>The date is shown next to the results (&ldquo;advisory data as of&rdquo;). The hosting repository re-checks Veeam&rsquo;s published advisories and latest builds every day and prepares an update whenever a new advisory or build appears; the page is updated when that update is reviewed and published. Your log is never sent anywhere for this - the check always runs against the copy inside the page. If the date is more than 90 days old, the tool warns you.</dd>
       <dt>The advisory table says a hotfix or patch must be verified.</dt>
       <dd>Some fixes do not change the build number (for example the KB4724 hotfix for 12.3.0.310, or patch P20230223 for 12.0.0.1420), so the log cannot show whether they are installed. Check on the server as the linked KB article describes.</dd>
       <dt>Where do I see whether backups are encrypted?</dt>
       <dd>The <strong>Infrastructure</strong> tab, in the Encryption posture section (v2.2). It shows at-rest encryption (per backup job, and per repository as immutability) and in-transit encryption, with a KB link on anything that is off.</dd>
-      <dt>In-transit encryption shows &ldquo;Not flagged&rdquo; &mdash; is it on or off?</dt>
+      <dt>In-transit encryption shows &ldquo;Not flagged&rdquo; - is it on or off?</dt>
       <dd>Unknown. The log records in-transit (proxy traffic) encryption only when Veeam&rsquo;s BPA flags it <em>off</em>; absence of that flag is not confirmation it is on. To confirm, check the VMware proxy&rsquo;s <em>Enable host to proxy traffic encryption in Network mode (NBDSSL)</em> setting and the global <em>Network Traffic Rules</em> (<em>Encrypt network traffic</em>).</dd>
       <dt>The per-repository encryption column shows immutability, not encryption. Why?</dt>
-      <dd>VMC.log does not record a per-repository storage-encryption field, so the tool reports the repository&rsquo;s real at-rest protection &mdash; immutability &mdash; instead of an encryption value it cannot read.</dd>
+      <dd>VMC.log does not record a per-repository storage-encryption field, so the tool reports the repository&rsquo;s real at-rest protection - immutability - instead of an encryption value it cannot read.</dd>
       <dt>Protection coverage shows a range or &ldquo;can&rsquo;t be reliably estimated&rdquo; instead of a percentage.</dt>
-      <dd>That is intended (v2.1.01). Coverage counts combined backup + replica + agent protection, and when the per-job VM counts are ambiguous &mdash; they exceed the discovered VM total (overlapping or host/cluster-level jobs), or an active job holds data but does not list its VMs &mdash; the tool shows a floor&ndash;ceiling range and the reason rather than a number it cannot stand behind. For the exact list, use the Veeam ONE <em>Protected VMs</em> report.</dd>
+      <dd>That is intended (v2.1.01). Coverage counts combined backup + replica + agent protection, and when the per-job VM counts are ambiguous - they exceed the discovered VM total (overlapping or host/cluster-level jobs), or an active job holds data but does not list its VMs - the tool shows a floor&ndash;ceiling range and the reason rather than a number it cannot stand behind. For the exact list, use the Veeam ONE <em>Protected VMs</em> report.</dd>
       <dt>The Tape tab says &ldquo;media present but no active tape backup&rdquo;.</dt>
-      <dd>The environment has tape media pools and cartridges recorded but no tape server, drive or job &mdash; typically a decommissioned tape setup or media imported from another system. The inventory is shown so the idle media is not overlooked; the sizing below it is a hypothetical estimate for adding a tape job.</dd>
+      <dd>The environment has tape media pools and cartridges recorded but no tape server, drive or job - typically a decommissioned tape setup or media imported from another system. The inventory is shown so the idle media is not overlooked; the sizing below it is a hypothetical estimate for adding a tape job.</dd>
       <dt>The tape capacity estimate uses the wrong LTO generation.</dt>
       <dd>It defaults to the generation detected from the drive model in the log (e.g. an <em>Ultrium 7</em> drive sizes as LTO-7). If no generation is named it falls back to LTO-9. Change it with the dropdown on the Tape tab; the PDF export follows your choice.</dd>
       <dt>Can I use it without a log?</dt>
       <dd>Yes. Type into <em>Environment parameters</em> and calculate for sizing only; the compliance findings need a log.</dd>
       <dt>Is my customer&rsquo;s data safe?</dt>
-      <dd>Yes &mdash; it is processed locally in your browser and never uploaded. Nothing persists after you close the tab, so export a PDF if you need a record.</dd>
+      <dd>Yes - it is processed locally in your browser and never uploaded. Nothing persists after you close the tab, so export a PDF if you need a record.</dd>
       <dt>My custom colours did not show up in another browser.</dt>
       <dd>Themes are saved per-browser, so a scheme set in one browser is not visible in another. In the custom editor click <em>Export code</em>, copy the <code>VA1-&hellip;</code> code, then <em>Import</em> and <em>Save &amp; apply</em> it in the other browser. See <a href="#theme">Theme &amp; colours</a>.</dd>
       <dt>My theme reset when I reopened the file.</dt>

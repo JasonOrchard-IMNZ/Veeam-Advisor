@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// v3.0 fixes from the 2026-10 deep audit. Every test runs the REAL application code from
+// v3.0 fixes from the 2026-10 deep audit. Every test runs the real application code from
 // index.html (via tests/harness.js) on synthetic logs from tests/synth.js. No customer data.
 'use strict';
 const h = require('./harness');
@@ -22,7 +22,7 @@ function full(text, opts) {
 }
 module.exports.full = full;
 
-// ── H10: a second log must not inherit the first log's form values ─────────────
+// H10: A second log must not inherit the first log's form values
 (function () {
   const c = h.load();
   h.analyse(c, s.log({ extraTop: [s.TS + '[VMware Infrastructure] ProxyServers: 6'] }));
@@ -34,7 +34,7 @@ module.exports.full = full;
   T('H10 second log fills its own VM count', String(c.document.getElementById('vmCount').value) === '10');
 })();
 
-// ── H11: the cached map picture is dropped when a new log is parsed or Reset ───
+// H11: The cached map picture is dropped when a new log is parsed or Reset
 (function () {
   const c = h.load();
   h.run(c, '_bmMapPng="data:image/png;base64,AAAA"');
@@ -44,7 +44,7 @@ module.exports.full = full;
   T('H11 Reset clears the cached map picture and the parsed log', h.run(c, '_bmMapPng') === null && h.run(c, 'D.vbr') === null && h.run(c, '_lastRenderData') === null);
 })();
 
-// ── H1: immutability switched off everywhere must not pass as "immutability active" ──
+// H1: Immutability switched off everywhere must not pass as "immutability active"
 (function () {
   const so = n => s.repo({ id: n, type: 'HPStoreOnceIntegration', extra: ' ImmutabilitySettings: { Enabled: False, Value: 7, Unit: Days },' });
   const r = full(s.log({ jobs: [s.backupJob({ repo: 50 })], repos: [so(50), so(51)] }));
@@ -60,7 +60,7 @@ module.exports.full = full;
   T('M14 no immutability field -> unknown (null), not off', none.D.repoList[0].immut === null);
 })();
 
-// ── H4: a full repository (FreeSpace: 0) is 100% used ─────────────────────────
+// H4: A full repository (FreeSpace: 0) is 100% used
 (function () {
   const r = full(s.log({ repos: [s.repo({ id: 50, free: 0 })] }));
   T('H4 FreeSpace 0 -> 100% used', r.D.repoList[0].used_pct === 100, r.D.repoList[0].used_pct);
@@ -68,7 +68,7 @@ module.exports.full = full;
   T('M12 task limit switched off is unlimited; absent is unknown', t.D.repoList.find(x => x.id === s.S(50)).tasks === -1 && t.D.repoList.find(x => x.id === s.S(51)).tasks === null);
 })();
 
-// ── H2: an incomplete newest run must not win run selection ──────────────────
+// H2: An incomplete newest run must not win run selection
 (function () {
   const good = s.log({ vms: 40, date: '01.10.2026' });
   const trunc = ['Starting new log', 'Product: [Veeam Backup and Replication], Version: [12.3.2.4854]', 'CmdLineParams: [STARTCOLLECTINFRASTATISTIC]',
@@ -85,7 +85,7 @@ module.exports.full = full;
   T('L19 VBR build read from the Product line', full(osFirst).D.vbr === '12.3.2.4854');
 })();
 
-// ── H3: an RTF-wrapped log parses the same as the plain text ─────────────────
+// H3: An RTF-wrapped log parses the same as the plain text
 (function () {
   const plain = s.log({ repos: [s.repo({ id: 50, type: 'LinuxHardened', extra: ' ImmutabilitySettings: { Value: 7, Unit: Days },' }),
     s.repo({ id: 51, type: 'HPStoreOnceIntegration', extra: ' ImmutabilitySettings: { Enabled: True, Value: 14, Unit: Days },' })],
@@ -99,7 +99,7 @@ module.exports.full = full;
   T('H3 plain text with RTF brace escapes parses the same', sig(esc) === sig(a), sig(esc));
 })();
 
-// ── H5: older backup copy jobs (Type: Backup, JobSourceType: Backup) are copies ──
+// H5: Older backup copy jobs (Type: Backup, JobSourceType: Backup) are copies
 (function () {
   const copy = s.backupJob({ id: 9, repo: 51, src: 'Backup' });
   const r = full(s.log({ jobs: [s.backupJob({ id: 1, repo: 50 }), copy], repos: [s.repo({ id: 50 }), s.repo({ id: 51 })] }));
@@ -111,7 +111,7 @@ module.exports.full = full;
   T('H5 map counts it as a copy into its repository, not a backup', n51.counts && n51.counts.copy === 1 && n51.counts.backup === 0, n51.counts);
 })();
 
-// ── H6: coverage counts only scheduled jobs ──────────────────────────────────
+// H6: Coverage counts only scheduled jobs
 (function () {
   const r = full(s.log({ vms: 10, jobs: [s.backupJob({ id: 1, vms: 10, sched: false })] }));
   T('H6 a disabled job protects nothing', r.D.protectedVMs === 0 && r.D.coveragePct !== 100, { prot: r.D.protectedVMs, pct: r.D.coveragePct });
@@ -119,7 +119,7 @@ module.exports.full = full;
   T('H6 an enabled job still counts', ok.D.protectedVMs === 10);
 })();
 
-// ── H7: SureBackup count comes from jobs, not the session counter ─────────────
+// H7: SureBackup count comes from jobs, not the session counter
 (function () {
   const r = full(s.log({ extraTail: [s.TS + '[SureBackup] SureBackupLite: 40'] }));
   T('H7 40 SureBackup sessions with no SureBackup jobs -> 0 jobs', r.D.surebackup === 0, r.D.surebackup);
@@ -129,7 +129,7 @@ module.exports.full = full;
   T('H7 one SureBackup job -> 1', r2.D.surebackup === 1, r2.D.surebackup);
 })();
 
-// ── H8: v11 and older builds are end of life, not v13 ────────────────────────
+// H8: V11 and older builds are end of life, not v13
 (function () {
   const r = full(s.log({ version: '11.0.1.1261' }));
   T('H8 v11 build is not treated as v13', h.run(r.c, 'VBR_V13') === false && r.d.vbrV13 === false);
@@ -138,18 +138,20 @@ module.exports.full = full;
   T('H8 13.x still v13', h.run(full(s.log({ version: '13.0.1.2067' })).c, 'VBR_V13') === true);
 })();
 
-// ── H9: "Backup encryption" rows read job encryption, not the config backup flag ──
+// H9: "Backup encryption" rows read job encryption, not the config backup flag
 (function () {
   const conf = `${s.TS}PlatformId: ${s.ZERO}, PlatformName: Configuration, JobID: ${s.G(4)}, Type: ConfBackup, IsEnabled: True, ScheduleEnabled: True, Platform: EConf, RetentionPolicy: 10, StorageEncryptionEnabled: True,`;
   const r = full(s.log({ jobs: [s.backupJob({ id: 1, enc: false }), s.backupJob({ id: 2, enc: false }), conf] }));
-  const html = r.c.infraTab(r.d);
-  const row = (html.match(/<b>Backup encryption<\/b><\/td><td class="cell-val">([^<]*)/) || [])[1];
-  T('H9 Infrastructure tab: backup encryption shows the jobs (0 of 2), not the config backup', /Disabled \(0 of 2 jobs\)/.test(row || ''), row);
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-  T('H9 PDF row uses the same job-encryption state', /iRow\('Backup encryption',jobEncState\(d\)/.test(src));
+  // This row moved from the Infrastructure tab to the Security posture tab.
+  const html = r.c.securityTab(r.d);
+  const row = (html.match(/data-sec="job"><td[^>]*>Backup job encryption<\/td><td>([^<]*)/) || [])[1];
+  T('H9 Security posture tab: backup encryption shows the jobs (0 of 2), not the config backup', /Disabled \(0 of 2 jobs\)/.test(row || ''), row);
+  h.run(r.c, '_exportPDFNow()');
+  const pdf = String(r.c.document.getElementById('pdfReport').innerHTML || '');
+  T('H9 PDF row uses the same job-encryption state', /<b>Backup job encryption<\/b><\/td><td class="[^"]*">Disabled \(0 of 2 jobs\)/.test(pdf));
 })();
 
-// ── MapCapture: the parser reads what VeeamAdvisor-MapCapture.ps1 prints ──────
+// MapCapture: The parser reads what VeeamAdvisor-MapCapture.ps1 prints
 (function () {
   const c = h.load();
   const G1 = s.G(1), G2 = s.G(2), R = s.G(50), C = s.G(3), pad = (x, n) => String(x).padEnd(n);
@@ -182,7 +184,7 @@ module.exports.full = full;
   T('H13 PowerShell scripts are pure ASCII (parse in Windows PowerShell 5.1)', ascii);
 })();
 
-// ── KB4902 / KB4840 (2026-10-05 KB recheck) ────────────────────────────────────
+// KB4902 / KB4840 (2026-10-05 KB recheck)
 (function () {
   const c = h.load();
   const hit = h.run(c, 'vaBuildCheck("13.0.2.29",false)').hits.find(x => x.kb === 'kb4902');
@@ -200,7 +202,7 @@ module.exports.full = full;
   T('KB4840 update check covers Windows from 13.1', /Windows-based servers from 13\.1/.test(bp) && /kb4840/.test(bp), bp.slice(0, 120));
 })();
 
-// ── Parser root causes, round 1: infrastructure, job count, source TB, retention, GFS ──
+// Parser root causes, round 1: Infrastructure, job count, source TB, retention, GFS
 (function () {
   const TB = 1099511627776;
   // p1#7: a brace-less Hyper-V line must not borrow the VMware VM count
@@ -251,7 +253,7 @@ module.exports.full = full;
   T('P2-32 active full read from its settings block', r.D.jobGFS[0].mode === 'AF', r.D.jobGFS[0].mode);
 })();
 
-// ── Parser root causes, round 2: counters, unknown vs 0, licence, tape, agents ──
+// Parser root causes, round 2: Counters, unknown vs 0, licence, tape, agents
 (function () {
   const rec = (id, type, extra) => s.TS + `PlatformId: ${s.ZERO}, PlatformName: VMware, JobID: ${s.G(id)}, Type: ${type}, ScheduleEnabled: True,${extra || ''}`;
   let r = full(s.log({ jobs: [s.backupJob({ id: 1 }), s.backupJob({ id: 2, src: 'Backup', sched: false })] }));
@@ -288,7 +290,7 @@ module.exports.full = full;
   T('P2-24 another product\'s LicenseExpirationDate does not override', r.D.licExpiry === '2099-12-31', r.D.licExpiry);
 })();
 
-// ── Parser round 3: repeats, YARA, proxy hardware, GFS flag ─────────────────────
+// Parser round 3: Repeats, YARA, proxy hardware, GFS flag
 (function () {
   const tape = (id, enc) => s.TS + `PlatformId: ${s.ZERO}, PlatformName: VMware, JobID: ${s.G(id)}, Type: VmTapeBackup, IsEncryptionEnabled: ${enc}, RunManually: True,`;
   let r = full(s.log({ jobs: [s.backupJob({ id: 1 }), tape(7, 'False'), tape(7, 'False')] }));
@@ -307,7 +309,7 @@ module.exports.full = full;
   T('P1-11 proxy with no hardware line is not assumed virtual', r.D.proxyList.length === 1 && r.D.proxyList[0].phys === null, r.D.proxyList);
 })();
 
-// ── Sizing and findings (calc audit) ─────────────────────────────────────────────
+// Sizing and findings (calc audit)
 (function () {
   const TB = 1099511627776;
   const set = (id, v) => c => { c.document.getElementById(id).value = String(v); };
@@ -347,7 +349,7 @@ module.exports.full = full;
   T('L15 esc() escapes single quotes', h.run(c, 'esc("a\'b")') === 'a&#39;b');
 })();
 
-// ── UI / PDF (ui audit) ──────────────────────────────────────────────────────────
+// UI / PDF (ui audit)
 (function () {
   const TB = 1099511627776;
   const c = h.load();
@@ -367,7 +369,7 @@ module.exports.full = full;
   T('L1 TB licence is not labelled VUL', !/Capacity \(VUL\)/.test(pdf + lic));
 })();
 
-// ── Missing-information checks ───────────────────────────────────────────────────
+// Missing-information checks
 (function () {
   let r = full(s.log({ extraTail: [s.TS + '[VmcStats] =LICENSE INFORMATION= collection result: Failed'] }));
   T('MI collection failure is reported', /LICENSE INFORMATION/.test(JSON.stringify(r.find(/collection failed/) || {})));
@@ -385,7 +387,7 @@ module.exports.full = full;
   T('MI copy retention shorter than primary raised', !!r.find(/backup copy keeps fewer restore points/));
 })();
 
-// ── Remaining audit items (round 4) ──────────────────────────────────────────────
+// Remaining audit items (round 4)
 (function () {
   const TS = s.TS;
   // P1-12 repo task total from each repository's own limit
@@ -462,6 +464,81 @@ module.exports.full = full;
   const wfPath = require('path').join(__dirname, '..', '.github', 'workflows', 'refresh-advisories.yml');
   if (require('fs').existsSync(wfPath))
     T('S-M6 refresh workflow checks out full history', /fetch-depth:\s*0/.test(require('fs').readFileSync(wfPath, 'utf8')));
+})();
+
+(function () {
+  // Resiliency map: scale-out tiers and the jobs on each repository (synthetic data only).
+  const sobr = s.repo({ id: 60, type: 'ExtendableRepository', total: 10995116277760, free: 2199023255552, backups: 0,
+    extra: ` NumOfExtents: 2, Policy: Reliability, StrictPlacementPolicy: False, ExtentTypes: [AmazonS3, CifsShare], CapacityTierSettings: { Enabled: True, CapacityExtentNum: 1, ObjectStorageID: [${s.G(62)}], Encryption: { Enabled: True, EncryptionType: Password }, CopyBackupsEnabled: False, MoveBackupsEnabled: True, PolicyDays: 5, Override: { Enabled: True, Threshold: 80 }, HealthCheck: { Enabled: True, Period: Monthly } }, ArchiveTierSettings: { Enabled: False, ObjectStorageID: ${s.ZERO}, ArchivePeriod: 90 }, ExtentsIDs: [${s.G(62)}, ${s.G(61)}], ExtentsInSealedMode: False,` });
+  const perf = s.repo({ id: 61, type: 'CifsShare', total: 10995116277760, free: 2199023255552, backups: 0 });
+  const cap = `${s.TS}RepositoryID: ${s.G(62)}, Type: AmazonS3ObjStg, UsedSpace: 1099511627776, ConcurrentTaskLimit: { Enabled: True, Number: 3 }, NumberOfBackups: 0, ImmutabilitySettings: { Enabled: True, Value: 7, Unit: Days }, RepositoryGroupType: BackupRepository,`;
+  const plain = s.repo({ id: 70, type: 'WinLocal' });
+  const files = (v, i, o) => ` StorageCounts: { VBK: ${v}, VIB: ${i}, VRB: 0 }, ObjectStorageCounts: { VBK: ${o}, VIB: ${o * 3}, VRB: 0 }, GFSStorageCounts: { Weekly: 9, Monthly: 9, Yearly: 0 },`;
+  const jobs = [s.backupJob({ id: 1, repo: 60, extra: files(2, 10, 1) }), s.backupJob({ id: 2, repo: 60, extra: files(1, 6, 0) }),
+                s.backupJob({ id: 3, repo: 70, extra: files(1, 4, 0) })];
+  const r = full(s.log({ jobs, repos: [sobr, perf, cap, plain] }));
+  const D = r.D, bm = D.backupMap;
+  const rb = id => D.repoList.find(x => x.id === s.S(id));
+  T('SOBR-1 capacity tier read from CapacityTierSettings', rb(62).sobrRole === 'capacity' && rb(62).sobrParentShort === s.S(60), rb(62));
+  T('SOBR-2 performance extent keeps the performance role', rb(61).sobrRole === 'performance', rb(61).sobrRole);
+  const c = rb(60).sobr && rb(60).sobr.capacity;
+  T('SOBR-3 move policy, days, override and encryption parsed', c && c.move && !c.copy && c.days === 5 && c.override === 80 && c.encrypted, c);
+  T('SOBR-4 disabled archive tier is not a tier', rb(60).sobr.archive === null && rb(60).tiers.length === 2, rb(60).tiers);
+  const n = bm.nodes.find(x => x.short === s.S(60));
+  T('SOBR-5 map node lists tiers performance first, then capacity', n && n.sobr && n.sobr.tiers.map(t => t.role).join() === 'performance,capacity', n && n.sobr);
+  T('SOBR-6 jobs with files on the capacity tier are counted', n.sobr.offloadedJobs === 1 && n.sobr.offloadedFiles === 4, n.sobr);
+  const j1 = n.jobList.find(j => j.id === s.S(1));
+  T('SOBR-7 per-job StorageCounts is not read from GFSStorageCounts', j1.files && j1.files.vbk === 2 && j1.files.vib === 10, j1.files);
+  T('SOBR-8 each job sits on the repository it writes to', n.jobList.length === 2 && bm.nodes.find(x => x.short === s.S(70)).jobList[0].id === s.S(3));
+  T('SOBR-9 extents note gives each extent its role', bm.extents.some(e => e.id === s.S(62) && e.role === 'capacity'), bm.extents);
+  r.c.__bm = bm;
+  const svg = h.run(r.c, 'buildMapSvg(__bm)').svg;
+  T('SOBR-10 the map draws both tiers inside the scale-out box', /Performance extent/.test(svg) && /Capacity tier/.test(svg) && svg.includes(s.S(61)) && svg.includes(s.S(62)), svg.length);
+  T('SOBR-11 the map shows the move policy', /move after 5 days, or at 80% full/.test(svg));
+  T('SOBR-12 the capacity tier shows immutability', /immutable 7d/.test(svg));
+  const tab = String(h.run(r.c, 'mapTab(_lastRenderData)'));
+  T('SOBR-13 table lists tiers and per-job backup files', /capacity tier <code>/.test(tab) && /2 full · 10 incr/.test(tab) && /\/ 1 full · 3 incr/.test(tab));
+  T('SOBR-14 no undefined or NaN in the map tab or SVG', !/undefined|NaN/.test(tab + svg));
+  h.run(r.c, 'window.print=function(){}; _exportPDFNow()');
+  const pdf = String(h.run(r.c, 'document.getElementById("pdfReport").innerHTML'));
+  T('SOBR-17 the PDF lists the scale-out tiers and their policy', /Scale-out repository tiers/.test(pdf) && /move after 5 days, or at 80% full/.test(pdf) && /Capacity tier/.test(pdf), pdf.length);
+  T('SOBR-18 the PDF job table shows backup files per tier', /2 full \u00b7 10 incr \/ 1 full \u00b7 3 incr/.test(pdf));
+  // 41 to 150 jobs: every job is still drawn, one line each
+  const many = []; for (let i = 1; i <= 60; i++) many.push(s.backupJob({ id: i, repo: i % 2 ? 60 : 70 }));
+  const r2 = full(s.log({ jobs: many, repos: [sobr, perf, cap, plain] }));
+  r2.c.__bm = r2.D.backupMap;
+  const o2 = h.run(r2.c, 'buildMapSvg(__bm)');
+  T('SOBR-15 60 jobs are drawn as one-line chips', o2.showJobs && o2.compactJobs && (o2.svg.match(/Backup 000000/g) || []).length === 60, [o2.showJobs, o2.compactJobs]);
+  const big = []; for (let i = 1; i <= 151; i++) big.push(s.backupJob({ id: i, repo: 70 }));
+  const r3 = full(s.log({ jobs: big, repos: [plain] }));
+  r3.c.__bm = r3.D.backupMap;
+  T('SOBR-16 over 150 jobs the map shows repository totals only', !h.run(r3.c, 'buildMapSvg(__bm)').showJobs);
+})();
+
+// Visitor count: the page view is sent only from the hosted https *.azurestaticapps.net site,
+// never from file:// or other hosts, and carries no log data.
+(() => {
+  const fs = require('fs'), path = require('path'), vm = require('vm');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const m = html.match(/<script id="vaVisitorCount">([\s\S]*?)<\/script>/);
+  T('VIS-1 the visitor counter script is present', !!m);
+  if (!m) return;
+  const runAt = (href) => {
+    const u = new URL(href), sent = [], mem = () => { const s = {}; return { getItem: k => s[k] || null, setItem: (k, v) => { s[k] = v; } }; };
+    vm.runInNewContext(m[1], {
+      location: { protocol: u.protocol, hostname: u.hostname, origin: u.origin, pathname: u.pathname },
+      fetch: (url, o) => { sent.push({ url, o }); return Promise.resolve(); },
+      crypto: require('crypto').webcrypto, localStorage: mem(), sessionStorage: mem(), Uint8Array, JSON, Date,
+    });
+    return sent;
+  };
+  T('VIS-2 nothing is sent from a local file', runAt('file:///C:/Users/x/Veeam_Advisor_v3.0.html').length === 0);
+  T('VIS-3 nothing is sent from another host or plain http', runAt('https://example.com/').length === 0 && runAt('http://x.azurestaticapps.net/').length === 0);
+  const s = runAt('https://brave-sea-1.azurestaticapps.net/index.html?log=secret#x');
+  const body = s.length ? JSON.parse(s[0].o.body)[0] : {};
+  T('VIS-4 one page view is sent from the hosted site', s.length === 1 && body.data.baseType === 'PageviewData' && !!body.tags['ai.user.id'], s.length);
+  T('VIS-5 the page view carries no query, fragment or log data', body.data && body.data.baseData.url === 'https://brave-sea-1.azurestaticapps.net/index.html' && !/secret|VMC|log/i.test(JSON.stringify(body)));
+  T('VIS-6 the CSP allows only Application Insights ingestion', /connect-src https:\/\/eastus-8\.in\.applicationinsights\.azure\.com">/.test(html));
 })();
 
 if (require.main === module) {
