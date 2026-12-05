@@ -132,6 +132,28 @@ const sca = (k, st) => s.TS + `{"RecommendationName": "${k}", "Status": "${st}"}
   T('V4-39 empty Security posture tab asks for a log', /Upload a VMC\.log to see the security posture/.test(c.securityTab({ fromLog: false })));
 })();
 
+// v4.0 update (December 2026): KB checks
+(function () {
+  const vsa = s.TS + 'DeploymentType: LinuxOVA, IsLinuxVbr: True, VeeamApplianceVersion: 13.1.2.57';
+  const ap = full(s.log({ version: '13.1.2.57', extraTop: [vsa] }));
+  const tab = ap.c.securityTab(ap.d);
+  T('V4-40 appliance on 13.1+: KB4960 AMD EPYC note shown', ap.d.isVSA === true && /KB4960/.test(tab) && /jitterentropy/.test(tab));
+  T('V4-41 appliance: FIPS change needs reboot, HA, domain and NTP notes', /reboot/.test(tab) && /High Availability/.test(tab) && /Active Directory domain/.test(tab) && /NTP/.test(tab));
+  T('V4-42 appliance on 13.1.2.57 is listed under KB4966 (build does not change)',
+    h.run(ap.c, 'vaBuildCheck("13.1.2.57",true).hits.some(function(x){return x.kb==="kb4966"&&x.verify;})'));
+  T('V4-43 13.2.0.193 is not listed under KB4966', !h.run(ap.c, 'vaBuildCheck("13.2.0.193",false).hits.some(function(x){return x.kb==="kb4966";})'));
+  T('V4-44 12.3.2.4934 is listed under KB4966', h.run(ap.c, 'vaBuildCheck("12.3.2.4934",false).hits.some(function(x){return x.kb==="kb4966";})'));
+  const win = full(s.log({ version: '13.0.2.29', extraTop: [glob('False')] }));
+  const wt = win.c.securityTab(win.d);
+  T('V4-45 Windows: Edit Linux Server wizard reminder before changing FIPS mode', /Edit Linux Server wizard/.test(wt));
+  T('V4-46 Windows: no KB4960 note', !/KB4960/.test(wt));
+  T('V4-47 13.0 build: 13.2 upgrade note on NTLM', /Before upgrading to 13\.2/.test(wt) && /NTLM/.test(wt));
+  const n132 = full(s.log({ version: '13.2.0.193', extraTop: [glob('False')] }));
+  T('V4-48 13.2 build: no 13.2 upgrade note', !/Before upgrading to 13\.2/.test(n132.c.securityTab(n132.d)));
+  T('V4-49 Linux Analyzer list uses the Linux wording', h.run(ap.c, 'vaScaInfo("BackupServerUpToDate",true).title') === 'Latest software updates should be installed'
+    && h.run(ap.c, 'vaScaInfo("BackupServerUpToDate",false).title') === 'Latest product updates should be installed');
+})();
+
 if (require.main === module) {
   console.log(`v4.0 security posture: ${pass} passed, ${fail} failed`);
   if (fails.length) { console.log('\nFAILURES:'); fails.forEach(f => console.log('  ' + f)); process.exit(1); }

@@ -252,8 +252,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- No network access: the browser blocks any fetch/XHR/WebSocket from this page, even when opened as a local file. -->
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<!-- Network lockdown: the browser blocks any fetch/XHR/WebSocket from this page, even when opened as a local file,
+     except to Azure Application Insights ingestion. Only the visitor counter below uses that, and only on the hosted site. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src https://eastus-8.in.applicationinsights.azure.com">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Veeam Advisor v3.0</title>
 <style>
@@ -586,6 +587,31 @@ tr.bp-warn:hover td{background:rgba(186,117,23,0.1);} tr.bp-crit:hover td{backgr
         if(decl){ var s=document.createElement('style'); s.id='vaCustomTheme'; s.textContent='@media screen{html[data-theme="custom"]{'+decl+'}}'; document.head.appendChild(s); }
       }
     }
+  }catch(e){}
+})();
+</script>
+<script id="vaVisitorCount">
+/* Visitor count (v3.0) — hosted site only. Sends ONE anonymous page view to Azure
+   Application Insights so the number of people using the tool can be counted.
+   It runs only when the page is served over https from an *.azurestaticapps.net host:
+   never from file://, an offline copy or any other host, so customer machines send
+   nothing. It sends only the page address (no query or #fragment), a random visitor id
+   kept in this browser and a random session id. No VMC.log, config or finding data is
+   read or sent. Self-contained: must NOT depend on the main script below. */
+(function(){
+  try{
+    var HOSTS=/\.azurestaticapps\.net$/i;
+    if(location.protocol!=='https:'||!HOSTS.test(location.hostname)||typeof fetch!=='function') return;
+    var IKEY='eec7c688-7bcb-47f7-9522-2809d74e5216';
+    var ENDPOINT='https://eastus-8.in.applicationinsights.azure.com/v2/track';  // IngestionEndpoint from the resource's connection string
+    var rid=function(){ var a=new Uint8Array(12),s=''; crypto.getRandomValues(a); for(var i=0;i<a.length;i++) s+=('0'+a[i].toString(16)).slice(-2); return s; };
+    var keep=function(store,key){ try{ var v=store.getItem(key); if(!v){ v=rid(); store.setItem(key,v); } return v; }catch(e){ return rid(); } };
+    var uid=keep(localStorage,'va-visitor-id'), sid=keep(sessionStorage,'va-visit-id');
+    var env={ name:'Microsoft.ApplicationInsights.'+IKEY.replace(/-/g,'')+'.Pageview', time:new Date().toISOString(), iKey:IKEY,
+      tags:{'ai.user.id':uid,'ai.session.id':sid,'ai.operation.name':'Veeam Advisor','ai.internal.sdkVersion':'va-pageview:1'},
+      data:{ baseType:'PageviewData', baseData:{ ver:2, name:'Veeam Advisor v3.0', url:location.origin+location.pathname } } };
+    fetch(ENDPOINT,{ method:'POST', mode:'cors', credentials:'omit', keepalive:true, referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify([env]) }).catch(function(){});
   }catch(e){}
 })();
 </script>

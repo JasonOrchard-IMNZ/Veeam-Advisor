@@ -373,6 +373,9 @@ module.exports.full = full;
 (function () {
   let r = full(s.log({ extraTail: [s.TS + '[VmcStats] =LICENSE INFORMATION= collection result: Failed'] }));
   T('MI collection failure is reported', /LICENSE INFORMATION/.test(JSON.stringify(r.find(/collection failed/) || {})));
+  r = full(s.log({ extraTail: [s.TS + '[VmcStats] =TAPE INFRASTRUCTURE CONFIGURATION= collection result: NoEntries, Collection time: 00:00:00',
+    s.TS + '[VmcStats] =VEEAM SERVER CONFIGURATION= collection result: Warning, Collection time: 00:00:08'] }));
+  T('MI NoEntries and Warning sections are not reported as failed', !r.find(/collection failed/));
   r = full(s.log({ jobs: [s.backupJob({ id: 1, extra: ' LastResult: Failed, RestorePoints: 3,' }), s.backupJob({ id: 2, extra: ' LastResult: Success, RestorePoints: 0,' })] }));
   T('MI failed job raised', (r.find(/failed on the last run/) || {}).sev === 'crit');
   T('MI scheduled job with no restore points raised', !!r.find(/no restore points/));

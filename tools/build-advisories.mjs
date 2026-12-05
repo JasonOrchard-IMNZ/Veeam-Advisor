@@ -40,6 +40,21 @@ const MANUAL = {
     note: 'The fix (P20230223) does not change the build number: a 12.0.0.1420 server is affected only if that patch, or a later 12.0 patch, is not installed.',
     cves: [{ id: 'CVE-2023-27532', cvss: 7.5, severity: 'high', deploy: null,
       desc: 'Allows an unauthenticated user to obtain encrypted credentials stored in the configuration database.' }] }] },
+  // KB4966 "CVE-2026-98432 Impact Statement": a Linux kernel CVE in the appliances and in the
+  // Linux helper appliances that VBR deploys. The fix is a kernel update (Veeam Updater) or a
+  // private fix, so the build number does not change and the log cannot show it. The article
+  // names 13.1 (latest 13.1.2.57) and 12.3 (latest 12.3.2.4934); 13.2 shipped after the fix.
+  kb4966: { segments: [
+    { major: 13, affectedMax: '13.1.2.57',
+      fixed: ['Appliance: kernel update through Veeam Updater', 'Windows: private fix, or the repacked 13.1.2.57 ISO'],
+      note: 'The fix does not change the build number. Veeam Software Appliance and Infrastructure Appliance: check the Veeam Updater History tab for the kernel update (5.14.0-570.60.1). Windows-based servers: install the private fix, then redeploy persistent helper appliances (virtual labs, Azure helpers, Cloud Connect network extension appliances).',
+      cves: [{ id: 'CVE-2026-98432', cvss: 9.8, severity: 'critical', deploy: null,
+        desc: 'Use-after-free in Linux kernel TCP/IPv4 connection setup in the Linux kernel shipped with Veeam appliances and helper appliances. Can lead to denial of service or memory corruption.' }] },
+    { major: 12, affectedMax: '12.3.2.4934',
+      fixed: ['Private fix (KB4966)'],
+      note: 'The fix does not change the build number. Install the 12.3 private fix from KB4966, then redeploy persistent helper appliances (virtual labs, Azure helpers).',
+      cves: [{ id: 'CVE-2026-98432', cvss: 9.8, severity: 'critical', deploy: null,
+        desc: 'Use-after-free in Linux kernel TCP/IPv4 connection setup in the Linux helper appliances that Veeam Backup & Replication deploys. Can lead to denial of service or memory corruption.' }] }] },
 };
 // Advisories with a hotfix that does not change the build number.
 const NOTES = {
