@@ -2833,8 +2833,10 @@ function parseLog(raw,fname){
 
   // Collection completeness and job results
   // "[VmcStats] =SECTION= collection result: Failed" means that section's data is missing.
+  // "NoEntries" (nothing of that kind is configured, e.g. no tape) and "Warning" (collected,
+  // with a note) are not failures. The newest record for each section wins.
   var _cf={}, _cr=/=([A-Z][A-Z0-9 ]+?)=\s*collection result:\s*(\w+)/g, _cm;
-  while((_cm=_cr.exec(txt))!==null){ if(!/^Success/i.test(_cm[2])) _cf[_cm[1].trim()]=_cm[2]; else delete _cf[_cm[1].trim()]; }
+  while((_cm=_cr.exec(txt))!==null){ if(!/^(Success|NoEntries|Warning)/i.test(_cm[2])) _cf[_cm[1].trim()]=_cm[2]; else delete _cf[_cm[1].trim()]; }
   D.collectionFailed=Object.keys(_cf);
   // Last result and restore points per job (last line per job wins).
   var _jr={};
@@ -3916,7 +3918,7 @@ function fN(n){return n.toLocaleString();}
   // compared against this embedded copy. Do not hand-edit the block; re-run the script.
 /*VA-ADVISORIES:START*/
 var VA_ADVISORIES = {
- "asOf": "2026-11-21",
+ "asOf": "2026-12-05",
  "source": "knowledge.veeamiq.com (Veeam security advisories, KB2680)",
  "latest": {
   "12": {
@@ -3926,13 +3928,56 @@ var VA_ADVISORIES = {
    "date": "2026-09-29"
   },
   "13": {
-   "name": "13.1.2",
-   "build": "13.1.2.57",
+   "name": "13.2",
+   "build": "13.2.0.193",
    "patch": null,
-   "date": "2026-10-27"
+   "date": "2026-12-01"
   }
  },
  "advisories": [
+  {
+   "kb": "kb4966",
+   "title": "CVE-2026-98432 Impact Statement",
+   "url": "https://www.veeam.com/kb4966",
+   "published": "2026-11-06",
+   "major": 13,
+   "affectedMax": "13.1.2.57",
+   "fixed": [
+    "Appliance: kernel update through Veeam Updater",
+    "Windows: private fix, or the repacked 13.1.2.57 ISO"
+   ],
+   "note": "The fix does not change the build number. Veeam Software Appliance and Infrastructure Appliance: check the Veeam Updater History tab for the kernel update (5.14.0-570.60.1). Windows-based servers: install the private fix, then redeploy persistent helper appliances (virtual labs, Azure helpers, Cloud Connect network extension appliances).",
+   "cves": [
+    {
+     "id": "CVE-2026-98432",
+     "cvss": 9.8,
+     "severity": "critical",
+     "deploy": null,
+     "desc": "Use-after-free in Linux kernel TCP/IPv4 connection setup in the Linux kernel shipped with Veeam appliances and helper appliances. Can lead to denial of service or memory corruption."
+    }
+   ]
+  },
+  {
+   "kb": "kb4966",
+   "title": "CVE-2026-98432 Impact Statement",
+   "url": "https://www.veeam.com/kb4966",
+   "published": "2026-11-06",
+   "major": 12,
+   "affectedMax": "12.3.2.4934",
+   "fixed": [
+    "Private fix (KB4966)"
+   ],
+   "note": "The fix does not change the build number. Install the 12.3 private fix from KB4966, then redeploy persistent helper appliances (virtual labs, Azure helpers).",
+   "cves": [
+    {
+     "id": "CVE-2026-98432",
+     "cvss": 9.8,
+     "severity": "critical",
+     "deploy": null,
+     "desc": "Use-after-free in Linux kernel TCP/IPv4 connection setup in the Linux helper appliances that Veeam Backup & Replication deploys. Can lead to denial of service or memory corruption."
+    }
+   ]
+  },
   {
    "kb": "kb4948",
    "title": "Vulnerabilities Resolved in Veeam Backup & Replication 13.1.2",
@@ -3975,6 +4020,176 @@ var VA_ADVISORIES = {
       "vsa"
      ],
      "desc": "A vulnerability allowing an authenticated user with the Restore Operator role, who also controls the contents of a backed-up NAS share, to write attacker-controlled files to an arbitrary path on the backup server through relative path traversal."
+    },
+    {
+     "id": "CVE-2026-108557",
+     "cvss": 8.6,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with any role, including the Backup Viewer role, to execute arbitrary code on the mount server with the privileges of the Mount Service account."
+    },
+    {
+     "id": "CVE-2026-108556",
+     "cvss": 7.1,
+     "severity": "high",
+     "deploy": [
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing a local attacker who can execute code as the Veeam Backup & Replication service account on the Veeam Software Appliance to escalate privileges to root."
+    },
+    {
+     "id": "CVE-2026-108146",
+     "cvss": 8.5,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with a low-privileged role, such as Backup Operator or Security Administrator, to execute arbitrary commands on managed Linux hosts with the privileges of the stored SSH credential."
+    },
+    {
+     "id": "CVE-2026-108145",
+     "cvss": 9.4,
+     "severity": "critical",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Operator role to execute arbitrary commands on the Veeam Backup Server with the privileges of the Veeam Backup Service."
+    },
+    {
+     "id": "CVE-2026-108144",
+     "cvss": 9.5,
+     "severity": "critical",
+     "deploy": [
+      "windows"
+     ],
+     "desc": "A vulnerability allowing an unauthenticated remote attacker to obtain Backup Administrator privileges on a Windows-based Veeam Backup Server while a Veeam Backup Enterprise Manager registration is pending."
+    },
+    {
+     "id": "CVE-2026-108143",
+     "cvss": 7.7,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an attacker who controls a managed backup infrastructure host to obtain Backup Administrator access to the Veeam Backup Server."
+    },
+    {
+     "id": "CVE-2026-108139",
+     "cvss": 6.9,
+     "severity": "medium",
+     "deploy": [
+      "windows"
+     ],
+     "desc": "A vulnerability allowing an unauthenticated remote attacker to have untrusted data deserialized by the Veeam Backup Service on a Windows-based Veeam Backup Server."
+    },
+    {
+     "id": "CVE-2026-108138",
+     "cvss": 5.1,
+     "severity": "medium",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Administrator role to determine whether arbitrary files exist on the Veeam Backup Server and to disclose certificate metadata."
+    },
+    {
+     "id": "CVE-2026-105479",
+     "cvss": 9.3,
+     "severity": "critical",
+     "deploy": [
+      "vsa"
+     ],
+     "desc": "A vulnerability in the Veeam Updater component allowing an attacker who holds an Updater token to execute arbitrary commands as root on Linux-based Veeam Backup Servers and the Veeam Software Appliance."
+    },
+    {
+     "id": "CVE-2026-93028",
+     "cvss": 7.1,
+     "severity": "high",
+     "deploy": null,
+     "desc": "A vulnerability allowing an authenticated low-privileged Veeam Backup Enterprise Manager user to download files restored by another user."
+    },
+    {
+     "id": "CVE-2026-93027",
+     "cvss": 9.4,
+     "severity": "critical",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Viewer or Backup Operator role to misuse stored SSH credentials, including executing arbitrary commands as root on managed Linux hosts. This issue exists because of an incomplete fix for CVE-2026-21670."
+    },
+    {
+     "id": "CVE-2026-93025",
+     "cvss": 9.4,
+     "severity": "critical",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Viewer role to recover saved credentials stored in the configuration database."
+    },
+    {
+     "id": "CVE-2026-93023",
+     "cvss": 8.2,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Operator role to expose the NTLM challenge-response of stored credentials, which can be cracked offline to recover their passwords."
+    },
+    {
+     "id": "CVE-2026-93022",
+     "cvss": 7.1,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated low-privileged user, such as a user with the Backup Viewer role, to disclose the NTLM hash of the Veeam Backup Server machine account."
+    },
+    {
+     "id": "CVE-2026-93020",
+     "cvss": 5.1,
+     "severity": "medium",
+     "deploy": null,
+     "desc": "A vulnerability allowing an authenticated Veeam Backup Enterprise Manager administrator to probe internal hosts and ports through the SMTP settings validation feature."
+    },
+    {
+     "id": "CVE-2026-87905",
+     "cvss": 8.5,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Viewer role to disclose the NTLMv2 hash of the Veeam Backup Server machine account."
+    },
+    {
+     "id": "CVE-2026-87904",
+     "cvss": 9.4,
+     "severity": "critical",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Backup Operator role to execute arbitrary code as SYSTEM on the Veeam Backup Server."
+    },
+    {
+     "id": "CVE-2026-87903",
+     "cvss": 7.5,
+     "severity": "high",
+     "deploy": [
+      "windows",
+      "vsa"
+     ],
+     "desc": "A vulnerability allowing an authenticated user with the Restore Operator role to execute arbitrary scripts as SYSTEM on the Veeam Backup Server."
     }
    ]
   },
@@ -4658,13 +4873,13 @@ var VA_ADVISORIES = {
       // Backup Infrastructure Security - Linux / Veeam Software Appliance
       LinuxUseSecureBoot:['L','I','Secure Boot should be enabled','mokutil --sb-state returns SecureBoot enabled.','Reduces the risk of rootkits compromising the system.',P],
       LinuxUseSecurityModule:['L','I','System should use a security module','sestatus returns SELinux status: enabled.','SELinux protects the integrity of the system and reduces the risk of compromise.',P],
-      LinuxAuditdConfigured:['L','I','Audits should be enabled and configured to forward audit logs','auditd is enabled and active, and auditctl -l returns the loaded audit rules.','The Linux audit system should be enabled and forward its logs so the system is properly monitored.',P],
+      LinuxAuditdConfigured:['L','I','Auditd should be enabled and configured to forward audit logs','auditd is enabled and active, and auditctl -l returns the loaded audit rules.','The Linux audit system should be enabled and forward its logs so the system is properly monitored.',P],
       LinuxOsIsFipsEnabled:['L','I','OS should be in FIPS mode','sysctl crypto.fips_enabled returns 1.','The operating system should run in a FIPS-compliant mode.',H+'fips_compliance.html?ver=13'],
       LinuxOsHasVaRandomization:['L','I','Address space layout randomization (ASLR) should be used','sysctl kernel.randomize_va_space returns 2.','Storing program data in random memory locations reduces the risk of compromise.',P],
       LinuxOsUsesTcpSyncookies:['L','I','OS should be configured to use TCP syncookies','sysctl net.ipv4.tcp_syncookies returns 1.','SYN cookies reduce the impact of SYN flood denial-of-service attacks.',P],
       LinuxWorldDirectoriesPermissions:['L','I','World-writable directories should not be executable','No world-writable, executable directories under /bin, /usr/bin, /etc, /home or /var (excluding /var/tmp and /var/lib/veeam/dump).','Any user can modify world-writable directories, which makes them vulnerable to malicious actors.',P],
-      LinuxDisableProblematicServices:['L','I','Services with known issues should be disabled','rlogin.socket, telnetd and rsh.socket are neither enabled nor active.','rlogin, telnetd and rsh-server have known security vulnerabilities.',P],
-      LinuxUsePasswordPolicy:['L','I','Local accounts credentials should follow password length and complexity recommendations','Linux account passwords have at least 15 characters, with upper case, lower case, numeric and special characters.','Strong passwords minimise the risk of unauthorized access.',P],
+      LinuxDisableProblematicServices:['L','I','Services with known security issues should be disabled','rlogin.socket, telnetd and rsh.socket are neither enabled nor active.','rlogin, telnetd and rsh-server have known security vulnerabilities.',P],
+      LinuxUsePasswordPolicy:['L','I','Password policy should be configured to enforce password length and complexity rules for local accounts','Linux account passwords have at least 15 characters, with upper case, lower case, numeric and special characters.','Strong passwords minimise the risk of unauthorized access.',P],
       LinuxAuditBinariesOwnerIsRoot:['L','I','Audit binaries should be owned by root','auditctl, aureport, ausearch, autrace, auditd, rsyslogd and augenrules in /sbin are owned by user and group root.','Restricting access to the audit binaries prevents changes that could result in incomplete event logging.',P],
       LinuxAuditLogDirectoriesOwnerIsRoot:['L','I','Audit log directories should be owned by root','The audit log directories are owned by root.','Restricting access prevents changes that could result in incomplete event logging.',P],
       // Both lists - update check (Veeam Updater on Linux, and on Windows from 13.1 - KB4840)
@@ -4696,7 +4911,7 @@ var VA_ADVISORIES = {
       CloudConnectTargetJobEncrypted:['B','P','Backup jobs to Cloud Connect repositories should use encryption','Backup jobs that target a Cloud Connect repository have encryption enabled.',CLDN,H+'encryption_job.html?ver=13'],
       PostgreSqlUseRecommendedSettings:['B','P','PostgreSQL server should be configured with recommended settings','postgresql.conf has max_connections = 3000 and max_wal_senders = 0. Do not apply these settings on a High Availability cluster.','PostgreSQL needs optimal run-time settings to operate correctly.',P],
       HardenedRepositoryNotContainsNBDProxies:['B','P','Hardened repositories should not be used as backup proxy servers','No hardened repository is also used as a VMware backup proxy.','A VMware proxy needs VDDK components; one role per hardened repository reduces the risk of attacks through VDDK vulnerabilities.',H+'hardened_repository.html?ver=13'],
-      EncryptionPasswordsComplexityRules:['B','P','Backup encryption passwords should follow length and complexity recommendations','Encryption passwords have at least 12 characters, with upper case, lower case, numeric and special characters (custom values: KB4685).','Strong encryption passwords minimise the risk of unauthorized access.',H+'password_manager.html?ver=13'],
+      EncryptionPasswordsComplexityRules:['B','P','Backup encryption password length and complexity recommendations should be followed','Encryption passwords have at least 12 characters, with upper case, lower case, numeric and special characters (custom values: KB4685).','Strong encryption passwords minimise the risk of unauthorized access.',H+'password_manager.html?ver=13'],
       CredentialsPasswordsComplexityRules:['B','P','Saved credentials should follow password length and complexity recommendations','Third-party credentials have at least 12 characters, with upper case, lower case, numeric and special characters.','Strong passwords for third-party services minimise the risk of unauthorized access.',H+'credentials_manager.html?ver=13'],
       BackupServerHighAvailabilityEnabled:['L','P','High Availability cluster should be configured for this backup server','The backup server is added to a High Availability cluster.','HA keeps the backup server available: if the primary node fails you can promote the secondary node.',H+'high_availability_cluster.html?ver=13'],
       // Earlier-version and retired keys (still recognised so they are not shown raw)
@@ -4722,10 +4937,16 @@ var VA_ADVISORIES = {
   var VA_SCA_GROUP={I:'Backup infrastructure security',P:'Product configuration',O:'Earlier-version checks'};
   var VA_SCA_LIST={W:'Windows',L:'Linux / appliance',B:'Windows and Linux'};
   // Look up one key. Unknown keys are returned with their raw name so they are never dropped.
-  function vaScaInfo(key){
+  // Checks the Help Center words differently in the Linux list (v13, December 2026).
+  var VA_SCA_LINUX_TITLE={
+    BackupServerUpToDate:'Latest software updates should be installed',
+    HardenedRepositoryNotContainsNBDProxies:'Hardened repositories should not be used as backup proxy servers due to expanded attack surface',
+    EncryptionPasswordsComplexityRules:'Backup encryption passwords should follow length and complexity recommendations'
+  };
+  function vaScaInfo(key, linux){
     var e=VA_SCA[key];
     if(!e) return {key:key,known:false,list:null,group:'U',title:key,cond:'Not in the tool’s rule map (it may be newer than this version of the tool). See the Security & Compliance Analyzer in the console for details.',why:'',url:VA_SCA_PAGE};
-    return {key:key,known:true,list:e[0],group:e[1],title:e[2],cond:e[3],why:e[4],url:e[5]};
+    return {key:key,known:true,list:e[0],group:e[1],title:(linux&&VA_SCA_LINUX_TITLE[key])||e[2],cond:e[3],why:e[4],url:e[5]};
   }
 
   // Fast Clone estimate (pure function; see the comment in calculate()).
@@ -7862,9 +8083,9 @@ function scaResults(d){
   var ord={I:0,P:1,O:2,U:3};
   keys.forEach(function(k){
     var s=st[k];
-    if(s==='Violation') r.violation.push(vaScaInfo(k));
-    else if(s==='Suppressed') r.suppressed.push(vaScaInfo(k));
-    else if(s==='UnableToCheck') r.unable.push(vaScaInfo(k));
+    if(s==='Violation') r.violation.push(vaScaInfo(k,!!d.isVSA));
+    else if(s==='Suppressed') r.suppressed.push(vaScaInfo(k,!!d.isVSA));
+    else if(s==='UnableToCheck') r.unable.push(vaScaInfo(k,!!d.isVSA));
     else if(s==='Ok') r.ok++;
     else r.other++;
   });
@@ -8181,6 +8402,19 @@ function securityTab(d){
   if(s.fips===false) h+=nt('i','&#8505; <b>FIPS-compliant mode is OFF.</b> That is the default on a Windows backup server. '+(s.ge131?'With it off, the Data Movers use PQC key exchange.':'With it off, PQC will be used once the server is on 13.1 or later.')+' Turn it on only if you must meet FIPS 140-3 (for example US federal work): it turns PQC off, disables NTLM (Kerberos only), needs persistent guest agents, and blocks components that are not FIPS-compliant. <a href="'+ENC_HC.fips+'" target="_blank" rel="noopener" style="color:var(--bdk);font-weight:600;white-space:nowrap">FIPS Compliance &#8599;</a>');
   else if(s.fips===true) h+=nt('i','&#8505; <b>FIPS-compliant mode is ON.</b> '+(s.ge131?'PQC is turned off while it is on, because the post-quantum algorithms are not FIPS-validated yet.':'From 13.1, PQC stays off while FIPS mode is on.')+' <a href="'+ENC_HC.fips+'" target="_blank" rel="noopener" style="color:var(--bdk);font-weight:600;white-space:nowrap">FIPS Compliance &#8599;</a>');
   else h+=nt('i','&#8505; <b>FIPS mode is not in this log.</b> '+(s.isVSA?'The appliance runs in FIPS-compliant mode by default; check it in the Host Management console.':'Check it in the console: Main menu, Options, Security, FIPS compliance.'));
+  // Before switching FIPS mode (Help Center, "FIPS Compliance" and "Managing FIPS Compliance")
+  if(s.isVSA) h+=nt('i','&#8505; <b>Before changing FIPS mode on the appliance:</b> the change needs a reboot; in a High Availability cluster it is not copied to the other node, so change both; it cannot be turned on while the appliance is joined to an Active Directory domain; and NTS is not supported in FIPS mode, so set up an NTP server first. <a href="'+ENC_HC.fipsVsa+'" target="_blank" rel="noopener" style="color:var(--bdk);font-weight:600;white-space:nowrap">Managing FIPS Compliance &#8599;</a>');
+  else if(s.fips!==null) h+=nt('i','&#8505; <b>Before changing FIPS mode:</b> after you select or clear "Force strict FIPS compliance mode", open the Edit Linux Server wizard for each Linux server with a persistent Veeam Data Mover and click through to the end, or those servers become unavailable. With Amazon S3 or S3 Glacier repositories, the console warns about any that are not FIPS-compliant. <a href="'+ENC_HC.fips+'" target="_blank" rel="noopener" style="color:var(--bdk);font-weight:600;white-space:nowrap">FIPS Compliance &#8599;</a>');
+  // KB4960: the appliance's FIPS kernel can panic at boot on some AMD EPYC CPUs (13.1 and later)
+  if(s.isVSA && s.ge131===true) h+=nt('w','&#9888; <b>Appliance on AMD EPYC 7262, 7302 or 7F72?</b> From 13.1 the appliance kernel runs a FIPS entropy self-test at boot that can fail on these processors with "Kernel panic - not syncing: jitterentropy". The log does not record the host CPU. If it applies, move the appliance to a host with a different processor, or turn off automatic updates and watch each restart. <a href="https://www.veeam.com/kb4960" target="_blank" rel="noopener" style="color:var(--bdk);font-weight:600;white-space:nowrap">KB4960 &#8599;</a>');
+  // Security items in the 13.2 upgrade checklist (13.2 release notes, KB4933)
+  if(s.major===13 && s.build && vaCmpBuild(s.build,'13.2.0.0')<0){
+    var cc=d.cloudConnect||{};
+    h+=nt('i','&#8505; <b>Before upgrading to 13.2:</b> NTLM is deprecated on Windows-based servers and no longer used on the appliance, in favour of Kerberos; where Kerberos is not available, install the Veeam Deployment Kit so persistent guest agents keep working. With FIPS mode on, guest processing needs persistent components.'
+      +(cc.isProvider===true?' <b>Cloud Connect provider:</b> 13.2 deletes insider protection backups that sit in a capacity or archive tier during the first offload after the upgrade. Find the affected tenants and retrieve the backups first.':'')
+      +' <a href="https://helpcenter.veeam.com/docs/vbr/userguide/upgrade_vbr_byb.html?ver=13" target="_blank" rel="noopener" style="color:var(--bdk);font-weight:600;white-space:nowrap">Upgrade checklist &#8599;</a>'
+      +(cc.isProvider===true?' <a href="https://www.veeam.com/kb4933" target="_blank" rel="noopener" style="color:var(--bdk);font-weight:600;white-space:nowrap">KB4933 &#8599;</a>':''));
+  }
 
   var TH='<div class="tw"><table><tr><th>Setting</th><th>Current</th><th>Recommendation</th><th>Status</th><th>Action</th><th>Help</th></tr>';
   // Version, cryptography and encryption
