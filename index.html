@@ -4,7 +4,7 @@
   Build: production
 
   ==========================================================================
-  Copyright (c) 2026 Jason Orchard. All Rights Reserved.
+  Copyright (c) 2026-2027 Jason Orchard. All Rights Reserved.
   PROPRIETARY AND CONFIDENTIAL.
   This software is the proprietary property of Jason Orchard and is protected
   by copyright and other intellectual property laws. No part may be copied,
@@ -647,7 +647,7 @@ tr.bp-warn:hover td{background:rgba(186,117,23,0.1);} tr.bp-crit:hover td{backgr
   <div class="logo">V</div>
   <div style="display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;overflow:hidden">
     <h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Veeam Advisor <span style="font-size:13px;font-weight:400;color:var(--tx3);vertical-align:middle">v4.0</span></h1>
-    <div style="font-size:11px;color:var(--tx3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Created by Jason Orchard &middot; &copy; 2026 &middot; All Rights Reserved &middot; unofficial community tool, not affiliated with or supported by Veeam</div>
+    <div style="font-size:11px;color:var(--tx3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Created by Jason Orchard &middot; &copy; 2026&ndash;2027 &middot; All Rights Reserved &middot; unofficial community tool, not affiliated with or supported by Veeam</div>
   </div>
   <div class="ver-toggle">
     <span class="vt-label" id="lbl12">v12.x</span>
@@ -1568,6 +1568,25 @@ function parseSobrTiers(line){
   };
 }
 
+// A job's schedule state, as the job record states it. VMC.log records whether a job is
+// scheduled, set to run manually, and a backup copy job's mode; it does not record when or
+// how often a job runs, so nothing here is estimated.
+// Returns {text, note, sev}: sev 'warn' for jobs that do not run on their own, 'ok' or 'i'.
+function vaJobSched(l){
+  var g=function(re){ var x=l.match(re); return x?x[1]:null; };
+  var type=g(/Type:\s*(\w+)/)||'', sched=g(/ScheduleEnabled:\s*(True|False)/), man=g(/RunManually:\s*(True|False)/);
+  if(sched==='False') return {text:'Not scheduled', note:'ScheduleEnabled: False. The job runs only when someone starts it.', sev:'warn'};
+  if(man==='True')    return {text:'Manual', note:'RunManually: True. Run the job automatically is off.', sev:'warn'};
+  if(type==='BCSMPolicy'||type==='BackupSync'){
+    var mode=g(/JobMode:\s*(\w+)/), rpo=l.match(/BackupRPO:\s*\{\s*Enabled:\s*True,\s*ValueRPO:\s*(\d+),\s*UnitRPO:\s*(\w+)/);
+    var rpoTxt=rpo?' RPO alert after '+rpo[1]+' '+rpo[2].toLowerCase()+(rpo[1]==='1'?'':'s')+'.':'';
+    if(mode==='Immediate') return {text:'Immediate copy', note:'JobMode: Immediate. Copies each new restore point when the source job makes it.'+rpoTxt, sev:'ok'};
+    if(mode==='Periodic')  return {text:'Periodic copy', note:'JobMode: Periodic.'+rpoTxt, sev:'ok'};
+  }
+  if(sched==='True') return {text:'Scheduled', note:'ScheduleEnabled: True.', sev:'ok'};
+  return {text:'Not in log', note:'The job record has no schedule fields.', sev:'i'};
+}
+
 function parseLog(raw,fname){
   // A new log invalidates the cached map picture the PDF embeds; without this the
   // next PDF showed the previous log's diagram above the new log's tables.
@@ -1690,6 +1709,9 @@ function parseLog(raw,fname){
      tapeGfsCountsSet:false,             // any GFS*Count > 0 on a tape job
      tapeMediaPoolList:[],               // Per-pool inventory (type/tapes/capacity/remaining)
      tapeTapesTotal:null,                // total tapes across pools (from infra line)
+     tapeDetail:{libraries:[],drives:[],jobs:[],oldestGen:null,noServer:false,standaloneOnly:false,activeJobs:null},
+     fileShare:{jobs:[],shares:[],protectedShares:null,protectedBytes:null},
+     jobSched:{}, jobSchedList:[],       // schedule state of each job (vaJobSched)
      cdpPolicies:null,    // CDP policy count
      surebackup:null,     // SureBackup VA lab count
      sobrs:0,             // SOBR count
@@ -2343,7 +2365,8 @@ function parseLog(raw,fname){
   // with no "LTO" token, so the generation was lost and sizing silently fell back to LTO-9.
   // Ultrium <n> maps 1:1 to LTO-<n>.
   // Two-digit generations (LTO-10), and the newest generation in the log.
-  var _gen=0,_gm,_gr=/(?:LTO-?|Ultrium\s*-?\s*)(\d{1,2})\b/gi;
+  // IBM models write the generation after HH/FH/TD (ULTRIUM-HH8).
+  var _gen=0,_gm,_gr=/(?:LTO-?|Ultrium\s*-?\s*(?:HH|FH|TD)?)(\d{1,2})\b/gi;
   while((_gm=_gr.exec(txt))!==null){ var _g=parseInt(_gm[1]); if(_g>=1&&_g<=14&&_g>_gen)_gen=_g; }
   if(_gen)D.tapeLTO='LTO-'+_gen;
   else if(/Ultrium/i.test(txt))D.tapeLTO='Ultrium (LTO)';
@@ -2365,8 +2388,9 @@ function parseLog(raw,fname){
     if(isVm||isFile){
       var enc=_l.match(/IsEncryptionEnabled:\s*(True|False)/i);
       if(enc){ if(/true/i.test(enc[1]))D.tapeEncOn++; else D.tapeEncOff++; }
-      var man=_l.match(/RunManually:\s*(True|False)/i);
-      if(man){ if(/true/i.test(man[1]))D.tapeManual++; else D.tapeScheduled++; }
+      // A tape job runs on its own only when its schedule is on and it is not set to run manually.
+      var man=_l.match(/RunManually:\s*(True|False)/i), se=_l.match(/ScheduleEnabled:\s*(True|False)/i);
+      if(man||se){ if((man&&/true/i.test(man[1]))||(se&&/false/i.test(se[1])))D.tapeManual++; else D.tapeScheduled++; }
       var nt=_l.match(/NotificationsEnabled:\s*(True|False)/i);
       if(nt){ if(/true/i.test(nt[1]))D.tapeNotifOn++; else D.tapeNotifOff++; }
       // Compression: image (VM) jobs should be off (Veeam data is pre-compressed);
@@ -2391,6 +2415,9 @@ function parseLog(raw,fname){
     if(_l.indexOf('[MediaPools]')!==-1){
       var pl=_l.match(/\bParallelDrivesCount:\s*(\d+)/i);
       if(pl){ var pv=parseInt(pl[1],10); if(D.tapeParallelLimit==null||pv>D.tapeParallelLimit)D.tapeParallelLimit=pv; }
+      // Protect retention is a media pool setting, so read it from the pool record too.
+      if(/RetentionPolicy:\s*Protect\b/i.test(_l))D.tapeProtectRetention=true;
+      if(/NewMediaSetSetting:\s*Daily/i.test(_l))D.tapeDailyMediaSet=true;
       var ot=_l.match(/IsOfflineMediaTrackingEnabled:\s*(True|False)/i);
       if(ot&&/true/i.test(ot[1]))D.tapeOfflineTracking=true;
       else if(ot&&D.tapeOfflineTracking!==true)D.tapeOfflineTracking=false;
@@ -2417,10 +2444,97 @@ function parseLog(raw,fname){
     var remm=_l.match(/Remaining:\s*(\d+)/i);
     var ty=tym?tym[1]:'Unknown';
     var tapes=tcm?parseInt(tcm[1],10):0;
+    var pem=_l.match(/Encryption:\s*\{\s*Enabled:\s*(True|False)/i), prm=_l.match(/RetentionPolicy:\s*(\w+)/i);
     D.tapeMediaPoolList.push({ type:ty, tapes:tapes,
-      capacity:capm?parseInt(capm[1],10):0, remaining:remm?parseInt(remm[1],10):0 });
+      capacity:capm?parseInt(capm[1],10):0, remaining:remm?parseInt(remm[1],10):0,
+      enc:pem?/true/i.test(pem[1]):null, retention:prm?prm[1]:null });
     if(/^Free$/i.test(ty)){ D.tapeFreeTapes=(D.tapeFreeTapes||0)+tapes; }
   });
+  // Tape devices and jobs, one record each
+  // [TapeLibrary], [TapeDrives] and the tape job records, kept per item so the Tape tab can
+  // list them. A ServerID of all zeros means no tape server owns the device.
+  (function(){
+    var Z=/^0{8}-0{4}-0{4}-0{4}-0{12}$/, T=D.tapeDetail, seen={};
+    var fld=function(l,k){ var x=l.match(new RegExp('\\b'+k+':\\s*([^,}\\]]+)')); return x?x[1].trim():null; };
+    var num=function(v){ return (v==null||v==='null')?null:parseInt(v,10); };
+    var bool=function(v){ return v==null||v==='null'?null:/^true$/i.test(v); };
+    txt.split(/\r?\n/).forEach(function(l){
+      var id;
+      if(l.indexOf('[TapeLibrary]')!==-1){
+        id=(fld(l,'TapeLibraryID')||'').toLowerCase(); if(!id||seen[id]) return; seen[id]=1;
+        var sv=fld(l,'ServerID');
+        T.libraries.push({id:id, type:fld(l,'Type'), model:(fld(l,'Model')==='null'?null:fld(l,'Model')),
+          drives:num(fld(l,'DrivesCount')), slots:num(fld(l,'SlotsCount')), tapes:num(fld(l,'TapesCount')),
+          autoClean:bool(fld(l,'IsAutoCleaningEnabled')), cleaningTapes:num(fld(l,'CleaningTapesCount')),
+          noServer:!!(sv&&Z.test(sv))});
+      } else if(l.indexOf('[TapeDrives]')!==-1){
+        id=(fld(l,'DeviceID')||'').toLowerCase(); if(!id||seen[id]) return; seen[id]=1;
+        var model=fld(l,'Model'), g=(model||'').match(/(?:LTO-?|Ultrium\s*-?\s*(?:HH|FH|TD)?)(\d{1,2})\b/i), dsv=fld(l,'ServerID');
+        T.drives.push({id:id, model:model==='null'?null:model, gen:g?parseInt(g[1],10):null, library:(fld(l,'Location')||'').toLowerCase(),
+          standalone:bool(fld(l,'Standalone')), enabled:bool(fld(l,'Enabled')), cleaning:bool(fld(l,'IsCleaningRequired')),
+          noServer:!!(dsv&&Z.test(dsv))});
+      } else {
+        var tj=l.match(/JobID:\s*([\w-]+),\s*Type:\s*(VmTapeBackup|FileTapeBackup)\b/);
+        if(!tj) return; id=tj[1].toLowerCase(); if(seen[id]) return; seen[id]=1;
+        var se=fld(l,'ScheduleEnabled'), rm=fld(l,'RunManually'), src=l.match(/TotalSourceJobsCount:\s*(\d+)/);
+        T.jobs.push({id:id, kind:tj[2]==='VmTapeBackup'?'Backup to tape':'File to tape',
+          sched:(se==null&&rm==null)?null:!(/false/i.test(se||'')||/true/i.test(rm||'')),
+          sources:src?parseInt(src[1],10):null, enc:bool(fld(l,'IsEncryptionEnabled')),
+          eject:bool(fld(l,'IsEjectMediaEnabled')), hwComp:bool(fld(l,'IsHardwareCompressionEnabled')),
+          notify:bool(fld(l,'NotificationsEnabled')), pool:fld(l,'MediaPoolType')});
+      }
+    });
+    T.oldestGen=T.drives.reduce(function(a,x){ return x.gen&&(a==null||x.gen<a)?x.gen:a; },null);
+    // Devices are recorded but none belongs to a tape server, and the infrastructure count says 0.
+    T.noServer=(T.drives.length>0||T.libraries.length>0) && D.tapeServers===0
+      && T.drives.concat(T.libraries).every(function(x){ return x.noServer; });
+    T.standaloneOnly=T.drives.length>0 && T.drives.every(function(x){ return x.standalone===true; });
+    // A tape job counts as working when it is scheduled and, for backup to tape, has a source.
+    // Fields the log leaves out count as working, so older logs are not marked down.
+    T.activeJobs=T.noServer?0:T.jobs.filter(function(j){ return j.sched!==false && j.sources!==0; }).length;
+  })();
+
+  // File share (NAS) backup
+  // Job records (Type: NasBackup) and the share records under UNSTRUCTURED DATA.
+  (function(){
+    var F=D.fileShare, seen={};
+    var fld=function(l,k){ var x=l.match(new RegExp('\\b'+k+':\\s*([^,}\\]]+)')); return x?x[1].trim():null; };
+    var Z=/^0{8}-0{4}-0{4}-0{4}-0{12}$/;
+    txt.split(/\r?\n/).forEach(function(l){
+      var id;
+      var nj=l.match(/JobID:\s*([\w-]+),\s*Type:\s*NasBackup\b/);
+      if(nj){
+        id=nj[1].toLowerCase(); if(seen[id]) return; seen[id]=1;
+        var ret=l.match(/\bRetention:\s*\{\s*Value:\s*(\d+),\s*Unit:\s*(\w+)/);
+        var lt=l.match(/LongTermSettings:\s*\{\s*Enabled:\s*(True|False),\s*RepositoryID:\s*([\w-]+),\s*RetentionValue:\s*(\d+),\s*RetentionUnit:\s*(\w+)/);
+        var hc=l.match(/HealthCheck:\s*\{\s*Enabled:\s*(True|False)/), nt=l.match(/NotificationSettings:\s*\{\s*SNMPEnabled:\s*(True|False),\s*EmailNotificationsEnabled:\s*(True|False)/);
+        var sh=l.match(/SharesInBackup:\s*\{\s*\[([^\]]*)\]/), ex=fld(l,'ExcludeObjectByPath');
+        F.jobs.push({id:id, sched:fld(l,'ScheduleEnabled')==='True', repo:(fld(l,'RepositoryID')||'').toLowerCase(), repoType:fld(l,'RepositoryType'),
+          retV:ret?parseInt(ret[1],10):null, retU:ret?ret[2]:null,
+          archive:lt?{on:lt[1]==='True', repo:Z.test(lt[2])?null:lt[2].toLowerCase(), v:parseInt(lt[3],10), u:lt[4]}:null,
+          enc:fld(l,'IsEncryptionEnabled')==null?null:fld(l,'IsEncryptionEnabled')==='True',
+          health:hc?hc[1]==='True':null, secondary:fld(l,'SecondaryTargetEnabled')==null?null:fld(l,'SecondaryTargetEnabled')==='True',
+          notify:nt?(nt[1]==='True'||nt[2]==='True'):null, compression:fld(l,'CompressionLevel'),
+          window:fld(l,'IsBackupWindowEnabled')==null?null:fld(l,'IsBackupWindowEnabled')==='True',
+          versions:fld(l,'TypeToKeep'), excludes:ex&&ex!=='null'?parseInt(ex,10):0,
+          shares:sh?sh[1].split(',').map(function(x){ return x.trim().toLowerCase(); }).filter(Boolean):[]});
+        return;
+      }
+      var fs=l.match(/FileShareID:\s*([\w-]+),\s*FileShareType:\s*(\w+)/);
+      if(fs){
+        id=fs[1].toLowerCase(); if(seen[id]) return; seen[id]=1;
+        var px=l.match(/FileProxy:\s*\{\s*Mode:\s*(\w+),\s*ProxyIDs:\s*\[([^\]]*)\]/);
+        var n=function(k){ var v=fld(l,k); return v==null||v==='null'?null:parseFloat(v); };
+        F.shares.push({id:id, type:fs[2], size:n('TotalShareSize'), mode:fld(l,'BackupMode'),
+          proxyMode:px?px[1]:null, proxies:px?px[2].split(',').map(function(x){return x.trim();}).filter(Boolean).length:null,
+          cache:(fld(l,'CacheRepository')||'').toLowerCase()||null, io:n('BackupIOControlLevel'), nfs:fld(l,'NFSVersion'),
+          files:n('TotalFilesCount'), folders:n('TotalFoldersCount'), avgInc:n('AvgIncrementSize'), avgIncFiles:n('AvgFilesCountPerInc')});
+      }
+    });
+    var po=txt.match(/\bNASFileShare:\s*(\d+),\s*NASFileShareSize:\s*(\d+)/);
+    if(po){ F.protectedShares=parseInt(po[1],10); F.protectedBytes=parseFloat(po[2]); }
+  })();
+
   m=txt.match(/SOBRs?[:\s]*(\d+)/i);if(m)D.sobrs=parseInt(m[1]);
   // SOBR tiers
   // A tier written as "CapacityTier: { Enabled: False }" is not configured.
@@ -3056,7 +3170,7 @@ function parseLog(raw,fname){
       var gy=l.match(/YearlyGFS:\s*\{?\s*Enabled:\s*(True|False)/);
       var v=l.match(/VMsCount:\s*(\d+)/);
       var ct=l.match(/ComputerType:\s*(\w+)/);
-      D.jobRecords.push({type:raw, common:(raw==='Backup'&&isCopyLine(l)?'Backup copy job':(TYPEMAP[raw]||'Other')),
+      D.jobRecords.push({id:id.toLowerCase(), type:raw, common:(raw==='Backup'&&isCopyLine(l)?'Backup copy job':(TYPEMAP[raw]||'Other')),
         enc:(e?e[1]:null),
         retVal:(rm?parseInt(rm[1]):null), retUnit:(rm?rm[2]:null),
         // Jobs without a GFSSettings wrapper carry Weekly/Monthly/YearlyGFS blocks.
@@ -3392,6 +3506,20 @@ function parseLog(raw,fname){
     D.jobsByType=[];
     ORDER.concat(Object.keys(bucket).filter(function(k){return ORDER.indexOf(k)<0;}))
       .forEach(function(k){ if(bucket[k]) D.jobsByType.push(bucket[k]); });
+  })();
+
+  // Schedule state of every job, from the job records (see vaJobSched).
+  (function(){
+    var common={}, seen={}, list=[];
+    (D.jobRecords||[]).forEach(function(j){ common[j.id]=j.common; });
+    txt.split(/\r?\n/).forEach(function(l){
+      var tm=l.match(/JobID:\s*([\w-]+),\s*Type:\s*(\w+)/); if(!tm) return;
+      var id=tm[1].toLowerCase(); if(seen[id]) return; seen[id]=1;
+      var f=vaJobSched(l);
+      f.id=id; f.type=(common[id]&&common[id]!=='Other')?common[id]:tm[2];
+      D.jobSched[id]=f; list.push(f);
+    });
+    D.jobSchedList=list;
   })();
 
   // (2) Agent licence reconciliation. Managed agents are AgentBackup + AgentPolicy
@@ -5309,6 +5437,7 @@ var VA_ADVISORIES = {
           plugins:D.plugins||[],agentJobs:D.agentJobs,nasJobs:D.nasJobs,
           agentDetail:D.agentDetail||{epBackup:0,epAgentBackup:0,epPolicy:0,epMgmt:0,legacy:false,jobs:[]},
           jobRecords:D.jobRecords||[], jobsByType:D.jobsByType||[], agentRecon:D.agentRecon, licSockets:D.licSockets,
+          tapeDetail:D.tapeDetail||{libraries:[],drives:[],jobs:[]},fileShare:D.fileShare||{jobs:[],shares:[]},jobSched:D.jobSched||{},jobSchedList:D.jobSchedList||[],
           tapeServers:D.tapeServers,vmTapeJobs:D.vmTapeJobs,fileTapeJobs:D.fileTapeJobs,tapeJobs:D.tapeJobs,tapeLibraries:D.tapeLibraries,tapeDrives:D.tapeDrives,mediaPools:D.mediaPools,gfsMediaPools:D.gfsMediaPools,regularMediaPools:D.regularMediaPools,tapeLTO:D.tapeLTO,
           tapeEncOn:D.tapeEncOn,tapeEncOff:D.tapeEncOff,tapeManual:D.tapeManual,tapeScheduled:D.tapeScheduled,tapeNotifOn:D.tapeNotifOn,tapeNotifOff:D.tapeNotifOff,tapeCompVmOn:D.tapeCompVmOn,tapeCompFileOff:D.tapeCompFileOff,tapeCompOk:D.tapeCompOk,tapeCleaningRequired:D.tapeCleaningRequired,tapeCleaningTapes:D.tapeCleaningTapes,tapeAutoClean:D.tapeAutoClean,tapeVaults:D.tapeVaults,tapeWormTapes:D.tapeWormTapes,tapeOfflineTracking:D.tapeOfflineTracking,tapeFreeTapes:D.tapeFreeTapes,tapeDailyMediaSet:D.tapeDailyMediaSet,tapeProtectRetention:D.tapeProtectRetention,tapeParallelLimit:D.tapeParallelLimit,tapeGfsCountsSet:D.tapeGfsCountsSet,tapeMediaPoolList:D.tapeMediaPoolList,tapeTapesTotal:D.tapeTapesTotal,
           cdpPolicies:D.cdpPolicies,surebackup:D.surebackup,
@@ -5528,6 +5657,7 @@ function render(d){
   tabsHtml+='<button class="tab" onclick="sw(14,this)">Licensing</button>';
   tabsHtml+='<button class="tab" onclick="sw(15,this)">Resiliency map</button>';
   tabsHtml+='<button class="tab" onclick="sw(16,this)">Security posture '+(d.fromLog?bcnt(issues.security,'warn'):'')+'</button>';
+  tabsHtml+='<button class="tab" onclick="sw(17,this)">File shares'+(((d.fileShare||{}).jobs||[]).length?' <span class="bcnt ok">'+d.fileShare.jobs.length+'</span>':'')+'</button>';
   tabsHtml+='</div>';
   // Prepend the toolbar to everything rendered so far (stats, notices, infra overview),
   // so the tabs sit at the very top of the results panel.
@@ -6248,7 +6378,8 @@ function render(d){
       var wCell = j.we ? '<span class="bok">'+j.wn+'w</span>' : '<span style="color:var(--tx3);font-size:12px">—</span>';
       var mCell = j.me ? '<span style="background:var(--al);color:var(--amber);padding:2px 7px;border-radius:20px;font-size:11px;font-weight:700">'+j.mn+'m</span>' : '<span style="color:var(--tx3);font-size:12px">—</span>';
       var yCell = j.ye ? '<span style="background:var(--pl);color:var(--pdk);padding:2px 7px;border-radius:20px;font-size:11px;font-weight:700">'+j.yn+'y</span>' : '<span style="color:var(--tx3);font-size:12px">—</span>';
-      var sCell = j.sched ? '<span class="bok">&#10003;</span>' : '<span class="bwn">Manual</span>';
+      var fq    = (d.jobSched||{})[String(j.fullId).toLowerCase()];
+      var sCell = (j.sched && !(fq&&fq.text==='Manual')) ? '<span class="bok">&#10003;</span>' : '<span class="bwn">Manual</span>';
       var sz    = j.tb > 0 ? j.tb+' TB' : '<span style="color:var(--tx3)">—</span>';
       // Full ID in title for hover, click to copy
       h+='<tr class="'+rowCls+'" data-hasgfs="'+(j.hasGFS?'1':'0')+'">';
@@ -6264,6 +6395,7 @@ function render(d){
     h+=bpRef('https://helpcenter.veeam.com/docs/vbr/userguide/gfs_retention_policy.html','GFS retention policy — helpcenter.veeam.com');
     h+='<p style="font-size:11px;color:var(--tx3);margin-top:10px;border-top:0.5px solid var(--bd);padding-top:8px">FFI = Forever Forward Incremental &nbsp;·&nbsp; AF = Active Full &nbsp;·&nbsp; SF = Synthetic Full &nbsp;·&nbsp; INC = Incremental. GFS columns show configured keep values (weeks/months/years).</p>';
   }
+  h+=jobSchedHTML(d);
   h+='</div>';
 
   // Tab 5: Replication
@@ -6870,6 +7002,7 @@ function render(d){
     h+=licenseTab(d);       // TAB 14: Licensing
     h+=mapTab(d);           // TAB 15: Backup map
     h+=securityTab(d);      // TAB 16: Security posture
+    h+=fileShareTab(d);     // TAB 17: File shares
     h+='</div>';            // close #tc
     // Write the page (the return value is ignored, so the previous report stayed
     // on screen) and keep the PDF export off for default data.
@@ -6925,12 +7058,38 @@ function render(d){
   h+=licenseTab(d);       // TAB 14: Licensing
   h+=mapTab(d);           // TAB 15: Backup map
   h+=securityTab(d);      // TAB 16: Security posture
+  h+=fileShareTab(d);     // TAB 17: File shares
 
   h+='</div>';
   document.getElementById('results').innerHTML=vaVersionLinks(h, d.vbrV13, d.platform);
   // Enable export button now we have data
   var eb=document.getElementById('btnExport');
   if(eb){eb.disabled=false;eb.title='Export all sections to PDF';}
+}
+
+// Retention tab: schedule state of every job, all job types, as the log records it.
+function jobSchedHTML(d){
+  var list=d.jobSchedList||[], h='';
+  if(!list.length) return h;
+  var n=function(t){ return list.filter(function(f){ return f.text===t; }).length; };
+  h+='<p style="font-size:12px;font-weight:600;color:var(--tx2);margin:18px 0 6px">Job schedules</p>';
+  h+='<div class="srow" style="margin-bottom:10px">';
+  h+=st(n('Scheduled'),'Scheduled');
+  h+=st(n('Immediate copy')+n('Periodic copy'),'Backup copy (immediate / periodic)');
+  h+=st(n('Manual'),'Manual');
+  h+=st(n('Not scheduled'),'Not scheduled');
+  h+='</div>';
+  h+=nt('i','&#8505; From the job records in the log: whether each job is scheduled or set to run manually, and each backup copy job\'s mode. The VMC.log does not record schedule times or how often a job runs.');
+  var order={warn:0,ok:1,i:2};
+  var rows=list.slice().sort(function(a,b){ return (order[a.sev]-order[b.sev]) || String(a.type).localeCompare(String(b.type)); });
+  h+='<div class="tw"><table><tr><th>Job ID</th><th>Type</th><th>Schedule</th><th>From the log</th></tr>';
+  rows.forEach(function(f){
+    var cls=f.sev==='warn'?'bwn':f.sev==='ok'?'bok':'bin';
+    h+='<tr class="'+(f.sev==='warn'?'bp-warn':'bp-ok')+'"><td><span onclick="copyJobId(this,\''+f.id+'\')" title="'+f.id+'" style="font-family:monospace;font-size:11px;color:var(--bdk);cursor:pointer;border-bottom:1px dashed var(--bdk)">'+f.id.substring(0,8)+'…</span></td>'
+      +'<td style="font-size:12px">'+esc(f.type)+'</td><td><span class="'+cls+'">'+esc(f.text)+'</span></td><td style="font-size:11px;color:var(--tx2)">'+esc(f.note)+'</td></tr>';
+  });
+  h+='</table></div>';
+  return h;
 }
 
 function gfsCell(lbl,pts,size,sub){
@@ -7019,7 +7178,10 @@ function buildSettings(d){
 // Other second copies (tape, capacity/archive tier, passing SCA rules) shared by the
 // findings and the Settings tab, so both rate a missing copy job or immutability the same way.
 function altSecondCopy(d){
-  var tape=(d.tapeJobs>0||d.vmTapeJobs>0||d.fileTapeJobs>0)?'tape':null, bs=d.bpaStatus||{};
+  // Tape counts only while at least one tape job can run (a tape server exists, and it is
+  // scheduled with a source). Fields older logs leave out count as able to run.
+  var td=d.tapeDetail, tapeDead=!!(td && (td.noServer || ((td.jobs||[]).length && td.activeJobs===0)));
+  var tape=((d.tapeJobs>0||d.vmTapeJobs>0||d.fileTapeJobs>0) && !tapeDead)?'tape':null, bs=d.bpaStatus||{};
   return {
     copy:[tape,((d.sobrTiers||[]).some(function(t){return t!=='PerformanceTier';}))?'a scale-out capacity/archive tier':null,
       bs.ContainBackupCopies==='Ok'?'the Security & Compliance Analyzer copy rule passing':null].filter(Boolean),
@@ -7337,6 +7499,14 @@ function buildFindings(d){
       false,'https://helpcenter.veeam.com/docs/vbr/userguide/agents_licensing_requirements.html');
   }
 
+  // Tape and file share backup
+  vaTapeIssues(d).concat(vaNasIssues(d)).forEach(function(x){ add(x.sev,x.title,x.detail,x.action,false,x.url); });
+  // Backup jobs set to run manually (schedule on, but "Run the job automatically" off).
+  var _man=(d.jobSchedList||[]).filter(function(f){ return f.text==='Manual' && /^Backup Job$/.test(f.type); });
+  if(_man.length) add('warn',_man.length+' backup job'+(_man.length===1?' runs':'s run')+' only when started by hand',
+    'Job'+(_man.length===1?' ':'s ')+_man.map(function(f){ return esc(f.id.substring(0,8)); }).join(', ')+' '+(_man.length===1?'is':'are')+' set to run manually, so '+(_man.length===1?'it makes':'they make')+' restore points only when someone remembers to start '+(_man.length===1?'it':'them')+'. The Retention tab lists the schedule state of every job.',
+    'Edit each job: Schedule step, select Run the job automatically. If a job is kept for one-off backups, label it so in its description.',false,'https://helpcenter.veeam.com/docs/vbr/userguide/job_schedule.html?ver=13');
+
   // Backup copy: VCSP with BCSMPolicy or tenant (CC connection = offsite) = covered
   // Tape jobs or a scale-out capacity/archive tier are a second copy too (the
   // resilience scorecard already says "Partly met"), so name them and warn, not crit.
@@ -7641,7 +7811,10 @@ function agentsTab(d){
 //     compressed, so tape hardware compression adds ~0). Compressed = file-to-
 //     tape / uncompressed only. Source: Veeam BP guide + LTO spec.
 // LTO-5, LTO-6 and LTO-10 added; they were sized as LTO-9 (up to 7x too few tapes).
+// LTO-3 and LTO-4 added: Veeam still supports LTO3 and later, and older estates run them.
 var LTO_GENS={
+  'LTO-3':{native:0.4,comp:0.8},
+  'LTO-4':{native:0.8,comp:1.6},
   'LTO-5':{native:1.5,comp:3.75},
   'LTO-6':{native:2.5,comp:6.25},
   'LTO-7':{native:6, comp:15},
@@ -7685,6 +7858,12 @@ function vaTapeGen(d){
 function vaTapeChoice(d){
   if(window._vaTapeSel&&LTO_GENS[window._vaTapeSel.gen])return window._vaTapeSel;
   return {gen:vaTapeGen(d),useComp:false};
+}
+
+// Release year of an LTO generation, for the age note on old drives.
+function vaLtoAge(gen){
+  var y={1:2000,2:2003,3:2005,4:2007,5:2010,6:2012,7:2015,8:2017,9:2021,10:2025}[gen];
+  return y?'released '+y:'';
 }
 
 // Re-render the tape numbers when the LTO generation / compression toggle changes.
@@ -7731,6 +7910,31 @@ function tapeBPChecks(d){
   var out=[];
   var jobs=(d.tapeJobs||0);
   if(!jobs && !(d.tapeServers>0)) return out;   // no tape estate - nothing to score
+  var td=d.tapeDetail||{};
+
+  // 0a. Tape server. Drives that no tape server owns cannot be written to.
+  if(td.noServer){
+    out.push({name:'Tape server',cur:'None registered; '+(td.drives||[]).length+' drive(s) not attached to a tape server',
+      rec:'Add the server the drives are connected to as a tape server, or remove the old devices and tape jobs.',sev:'c'});
+  } else if(d.tapeServers>0){
+    out.push({name:'Tape server',cur:d.tapeServers+' tape server(s)',rec:'Keep the tape server on a supported OS and close to the drives (SAS, FC or iSCSI).',sev:'ok'});
+  }
+
+  // 0b. Drive generation. Veeam supports LTO3 to LTO10; LTO-4 and older are long out of production.
+  if(td.oldestGen){
+    var old=td.oldestGen<=4;
+    out.push({name:'Drive generation',cur:'LTO-'+td.oldestGen+(old?' ('+vaLtoAge(td.oldestGen)+')':''),
+      rec:old?'Supported by Veeam (LTO3 to LTO10), but plan a move to current LTO. LTO-'+td.oldestGen+' tapes can only be read by LTO-'+td.oldestGen+' to LTO-'+(td.oldestGen+2)+' drives, so keep a drive that reads them for as long as the data must be restorable.'
+        :'Current generation; check that it can still read your oldest tapes.',
+      sev:old?'warn':'ok'});
+  }
+
+  // 0c. Tape jobs with nothing to do: backup to tape jobs with no source jobs.
+  var empty=(td.jobs||[]).filter(function(j){ return j.sources===0; }).length;
+  if(empty){
+    out.push({name:'Job sources',cur:empty+' backup to tape job(s) with no source jobs or repositories',
+      rec:'Add the backup jobs or repositories to archive, or delete the empty tape jobs.',sev:'warn'});
+  }
 
   // 1. Drive cleaning
   if(d.tapeCleaningRequired!=null){
@@ -7777,7 +7981,7 @@ function tapeBPChecks(d){
   if((d.tapeManual+d.tapeScheduled)>0){
     var man=d.tapeManual||0, tot=d.tapeManual+d.tapeScheduled;
     out.push({name:'Job scheduling',
-      cur:man===0?('All '+tot+' job(s) scheduled'):(man+' of '+tot+' run manually'),
+      cur:man===0?('All '+tot+' job(s) scheduled'):(man+' of '+tot+' not scheduled (run only by hand)'),
       rec:'Schedule tape jobs — manual jobs depend on someone remembering and are easily missed.',
       sev:man===0?'ok':(man===tot?'c':'warn')});
   }
@@ -7831,6 +8035,58 @@ function tapeBPChecks(d){
   }
 
   return out;
+}
+
+// Media pool retention as the console words it.
+function vaPoolRet(r){
+  return {Protect:'Never overwrite',DoNotProtect:'Overwrite any time',Period:'Protect for a period'}[r]||r;
+}
+
+// Tape drives, standalone drives / libraries and tape jobs, one row each.
+function tapeDevicesHTML(d){
+  var td=d.tapeDetail||{}, h='';
+  if(!(td.drives||[]).length && !(td.jobs||[]).length) return h;
+  var sid=function(x){ return '<span title="'+esc(x)+'" style="font-family:monospace;font-size:11px">'+esc((x||'').substring(0,8))+'</span>'; };
+  if(td.noServer){
+    h+=nt('e','&#128683; <b>No tape server.</b> The log lists '+td.drives.length+' tape drive'+(td.drives.length===1?'':'s')+' but TapeServers is 0 and no drive is attached to a tape server, so tape jobs cannot write to them. This usually means the tape server was removed or cannot be reached.');
+  }
+  if(td.oldestGen && td.oldestGen<=4){
+    h+=nt('w','&#9888; <b>LTO-'+td.oldestGen+' drives ('+vaLtoAge(td.oldestGen)+').</b> Veeam supports LTO3 to LTO10, so they still work, but each tape holds only '+(LTO_GENS['LTO-'+td.oldestGen]||{}).native+' TB native and LTO-'+td.oldestGen+' tapes can only be read by LTO-'+td.oldestGen+' to LTO-'+(td.oldestGen+2)+' drives. Plan a move to a current generation, and keep a drive that reads the old tapes for as long as their data must be restorable.');
+  }
+  if(td.standaloneOnly){
+    var nt2=(td.libraries||[]).reduce(function(a,l){ return a+(l.tapes||0); },0);
+    h+=nt('i','&#8505; <b>Standalone drives only</b> (no library or autoloader). Each tape has to be loaded by hand'+(nt2?'; '+nt2+' tapes are catalogued against these drives':'')+'. A missed tape change stops the tape job.');
+  }
+  if((td.drives||[]).length){
+    h+='<h3 style="font-size:13px;font-weight:700;margin:16px 0 8px">Tape drives <span style="font-weight:400;font-size:11px;color:var(--tx3)">('+td.drives.length+')</span></h3>';
+    h+='<div class="tw" style="margin-bottom:6px"><table><tr><th>Drive ID</th><th>Model</th><th>Generation</th><th>Library</th><th>Tapes</th><th>Enabled</th><th>Tape server</th><th>Cleaning</th></tr>';
+    td.drives.forEach(function(x){
+      var lib=(td.libraries||[]).filter(function(l){ return l.id===x.library; })[0];
+      h+='<tr><td>'+sid(x.id)+'</td><td>'+esc(x.model||'—')+'</td><td>'+(x.gen?'LTO-'+x.gen:'&mdash;')+'</td>'
+        +'<td style="font-size:12px">'+(x.standalone?'Standalone drive':(lib?esc(lib.model||lib.type||'Library'):'&mdash;'))+'</td>'
+        +'<td>'+(lib&&lib.tapes!=null?lib.tapes:'&mdash;')+'</td>'
+        +'<td>'+(x.enabled===false?'<span class="bwn">No</span>':x.enabled?'<span class="bok">Yes</span>':'&mdash;')+'</td>'
+        +'<td>'+(x.noServer?'<span class="bcr">None</span>':'<span class="bok">Yes</span>')+'</td>'
+        +'<td>'+(x.cleaning?'<span class="bwn">Required</span>':x.cleaning===false?'Not required':'&mdash;')+'</td></tr>';
+    });
+    h+='</table></div>';
+  }
+  if((td.jobs||[]).length){
+    h+='<h3 style="font-size:13px;font-weight:700;margin:16px 0 8px">Tape jobs <span style="font-weight:400;font-size:11px;color:var(--tx3)">('+td.jobs.length+')</span></h3>';
+    h+='<div class="tw" style="margin-bottom:6px"><table><tr><th>Job ID</th><th>Type</th><th>Schedule</th><th>Sources</th><th>Encryption</th><th>HW compression</th><th>Eject tape</th></tr>';
+    var yn=function(v,good){ return v==null?'&mdash;':(v===good?'<span class="bok">'+(v?'On':'Off')+'</span>':'<span class="bwn">'+(v?'On':'Off')+'</span>'); };
+    td.jobs.forEach(function(j){
+      h+='<tr class="'+(j.sched===false||j.sources===0?'bp-warn':'bp-ok')+'"><td><span onclick="copyJobId(this,\''+j.id+'\')" title="'+j.id+'" style="font-family:monospace;font-size:11px;color:var(--bdk);cursor:pointer;border-bottom:1px dashed var(--bdk)">'+j.id.substring(0,8)+'…</span></td>'
+        +'<td>'+esc(j.kind)+'</td>'
+        +'<td>'+(j.sched===false?'<span class="bwn">Not scheduled</span>':j.sched?'<span class="bok">Scheduled</span>':'&mdash;')+'</td>'
+        +'<td>'+(j.sources==null?'&mdash;':j.sources===0?'<span class="bwn">None</span>':j.sources)+'</td>'
+        +'<td>'+yn(j.enc,true)+'</td>'
+        +'<td>'+yn(j.hwComp,j.kind==='File to tape')+'</td>'
+        +'<td>'+(j.eject==null?'&mdash;':j.eject?'Yes':'No')+'</td></tr>';
+    });
+    h+='</table></div>';
+  }
+  return h;
 }
 
 function tapeTab(d){
@@ -7889,12 +8145,13 @@ function tapeTab(d){
       var totT=0, totCap=0, totRem=0;
       d.tapeMediaPoolList.forEach(function(p){ totT+=p.tapes; totCap+=p.capacity; totRem+=p.remaining; });
       h+='<h3 style="font-size:13px;font-weight:700;margin:16px 0 8px">Media pool inventory <span style="font-weight:400;font-size:11px;color:var(--tx3)">('+d.tapeMediaPoolList.length+' pool'+(d.tapeMediaPoolList.length===1?'':'s')+', '+totT+' cartridge'+(totT===1?'':'s')+')</span></h3>';
-      h+='<div class="tw" style="margin-bottom:6px"><table><tr><th>Pool type</th><th>Tapes</th><th>Capacity</th><th>Remaining</th><th>Used</th></tr>';
+      h+='<div class="tw" style="margin-bottom:6px"><table><tr><th>Pool type</th><th>Tapes</th><th>Capacity</th><th>Remaining</th><th>Used</th><th>Retention</th><th>Encryption</th></tr>';
       d.tapeMediaPoolList.forEach(function(p){
         var used=p.capacity>0?Math.round((p.capacity-p.remaining)/p.capacity*100):0;
-        h+='<tr><td style="font-weight:500">'+esc(p.type)+'</td><td>'+p.tapes+'</td><td>'+(p.capacity>0?(p.capacity/TiB).toFixed(1)+' TiB':'&mdash;')+'</td><td>'+(p.capacity>0?(p.remaining/TiB).toFixed(1)+' TiB':'&mdash;')+'</td><td>'+(p.capacity>0?used+'%':'&mdash;')+'</td></tr>';
+        var enc=p.enc==null?'&mdash;':(p.enc?'<span class="bok">On</span>':'<span class="bwn">Off</span>');
+        h+='<tr><td style="font-weight:500">'+esc(p.type)+'</td><td>'+p.tapes+'</td><td>'+(p.capacity>0?(p.capacity/TiB).toFixed(1)+' TiB':'&mdash;')+'</td><td>'+(p.capacity>0?(p.remaining/TiB).toFixed(1)+' TiB':'&mdash;')+'</td><td>'+(p.capacity>0?used+'%':'&mdash;')+'</td><td style="font-size:12px">'+(p.retention?esc(vaPoolRet(p.retention)):'&mdash;')+'</td><td>'+enc+'</td></tr>';
       });
-      h+='<tr style="font-weight:700;border-top:2px solid var(--bd2)"><td>Total</td><td>'+totT+'</td><td>'+(totCap/TiB).toFixed(1)+' TiB</td><td>'+(totRem/TiB).toFixed(1)+' TiB</td><td>'+(totCap>0?Math.round((totCap-totRem)/totCap*100):0)+'%</td></tr>';
+      h+='<tr style="font-weight:700;border-top:2px solid var(--bd2)"><td>Total</td><td>'+totT+'</td><td>'+(totCap/TiB).toFixed(1)+' TiB</td><td>'+(totRem/TiB).toFixed(1)+' TiB</td><td>'+(totCap>0?Math.round((totCap-totRem)/totCap*100):0)+'%</td><td></td><td></td></tr>';
       h+='</table></div>';
       // Idle / non-standard media flags.
       var idleTypes=d.tapeMediaPoolList.filter(function(p){ return /^(Retired|Imported|Unrecognized|Unrecognised|Free)$/i.test(p.type) && p.tapes>0; });
@@ -7903,6 +8160,8 @@ function tapeTab(d){
       }
     }
   }
+
+  if(d.fromLog) h+=tapeDevicesHTML(d);
 
   if(!d.fromLog || !(d.dataTB>0)){
     h+='<div class="nt nw">&#9888; Tape sizing needs the source data size and GFS retention from a VMC.log. Upload a log (or enter data and GFS points in the sizing inputs) to see tape estimates.</div>';
@@ -7976,6 +8235,114 @@ function tapeTab(d){
   h+=bpRef('https://bp.veeam.com/vbr/3_Build_structures/B_Veeam_Components/tape.html','Veeam BP &mdash; Tape sizing &amp; GFS media pools');
   h+='</div>';
   return h;
+}
+
+// File share backup: issues found in the job and share records.
+// Returns [{sev:'warn'|'i', title, detail, action, url}] for the File shares tab and the BP Review.
+var NAS_KB={
+  storage:'https://helpcenter.veeam.com/docs/vbr/userguide/file_share_backup_job_storage.html?ver=13',
+  proxy:'https://helpcenter.veeam.com/docs/vbr/userguide/unstructured_data_backup_infrastructure.html?ver=13',
+  job:'https://helpcenter.veeam.com/docs/vbr/userguide/file_share_backup_job.html?ver=13'
+};
+function vaNasIssues(d){
+  var F=d.fileShare||{}, out=[], jobs=F.jobs||[], shares=F.shares||[];
+  var ids=function(a){ return a.map(function(j){ return esc(j.id.substring(0,8)); }).join(', '); };
+  var one=jobs.filter(function(j){ return j.secondary===false && !(j.archive&&j.archive.on); });
+  if(one.length) out.push({sev:'warn', title:one.length+' file share backup job'+(one.length===1?' has':'s have')+' no second copy',
+    detail:'Job '+ids(one)+' keeps file versions on one repository only: no secondary target (file backup copy) and no archive repository. A loss of that repository loses every file version.',
+    action:'Edit the job: Storage step, add a secondary target (file backup copy to another site or object storage), or an archive repository for long-term versions.', url:NAS_KB.storage});
+  // Encryption is covered by the per-type "Encryption disabled" finding.
+  var noHc=jobs.filter(function(j){ return j.health===false; });
+  if(noHc.length) out.push({sev:'i', title:'File share backup health check is off ('+noHc.length+' job'+(noHc.length===1?'':'s')+')',
+    detail:'Job '+ids(noHc)+' never checks its backup files for corruption.',
+    action:'Turn on the storage-level health check (monthly is usual) in the job advanced settings.', url:NAS_KB.storage});
+  var noNt=jobs.filter(function(j){ return j.notify===false; });
+  if(noNt.length) out.push({sev:'i', title:'File share backup sends no notifications ('+noNt.length+' job'+(noNt.length===1?'':'s')+')',
+    detail:'Job '+ids(noNt)+' has email and SNMP notifications off, so a failed run is only seen in the console.',
+    action:'Turn on email notification in the job advanced settings, or rely on global email notifications.', url:null});
+  var px=shares.filter(function(x){ return x.proxies===1; });
+  if(px.length && px.length===shares.length) out.push({sev:'i', title:'File shares use one file backup proxy',
+    detail:'All '+shares.length+' share'+(shares.length===1?'':'s')+' are set to a single, manually chosen file backup proxy. If that server is down, file share backup stops.',
+    action:'Add a second file backup proxy, or set the proxy selection to automatic.', url:NAS_KB.proxy});
+  var big=shares.filter(function(x){ return x.size>0 && x.avgInc>0 && x.avgInc/x.size>=0.5; });
+  if(big.length) out.push({sev:'i', title:'Large increments on '+big.length+' file share'+(big.length===1?'':'s'),
+    detail:big.map(function(x){ return esc(x.id.substring(0,8))+': average increment '+fmtSub(x.avgInc)+' on a '+fmtSub(x.size)+' share ('+Math.round(x.avgInc/x.size*100)+'%)'; }).join('; ')
+      +'. Most of the share changes between runs, which usually means large files that are rewritten each time (database dumps, backup files or VM disks).',
+    action:'Check what changes on the share. Exclude files that are already backed up another way, or back them up with a job type that suits them.', url:NAS_KB.job});
+  return out;
+}
+
+// TAB 17: File shares
+function fileShareTab(d){
+  var F=d.fileShare||{}, jobs=F.jobs||[], shares=F.shares||[], h='<div>';
+  if(!jobs.length && !shares.length){
+    h+=nt('i','&#8505; No file share backup jobs or file shares were found in this log.');
+    h+=bpRef(NAS_KB.job,'File share backup &mdash; Veeam Help Center');
+    return h+'</div>';
+  }
+  var tot=shares.reduce(function(a,x){ return a+(x.size||0); },0), files=shares.reduce(function(a,x){ return a+(x.files||0); },0);
+  h+='<div class="srow" style="margin-bottom:1rem">';
+  h+=st(jobs.length,'File share jobs',true);
+  h+=st(F.protectedShares!=null?F.protectedShares:shares.length,'Protected shares');
+  h+=st(tot>0?fmtSub(tot):(F.protectedBytes?fmtSub(F.protectedBytes):'—'),'Share size');
+  h+=st(files?fN(files):'—','Files');
+  h+='</div>';
+  vaNasIssues(d).forEach(function(x){ h+=nt(x.sev==='warn'?'w':'i',(x.sev==='warn'?'&#9888; ':'&#8505; ')+'<b>'+x.title+'.</b> '+x.detail+' '+x.action); });
+  if(jobs.length){
+    h+='<h3 style="font-size:13px;font-weight:700;margin:16px 0 8px">File share backup jobs</h3>';
+    h+='<div class="tw" style="margin-bottom:6px"><table><tr><th>Job ID</th><th>Shares</th><th>Schedule</th><th>Keep versions</th><th>Second copy</th><th>Archive</th><th>Encryption</th><th>Health check</th><th>Exclusions</th></tr>';
+    jobs.forEach(function(j){
+      var fq=(d.jobSched||{})[j.id];
+      var ret=j.retV!=null?j.retV+' '+(j.retU||'').toLowerCase()+(j.retV===1?'':'s'):'&mdash;';
+      var on=function(v){ return v==null?'&mdash;':v?'<span class="bok">On</span>':'<span class="bwn">Off</span>'; };
+      h+='<tr><td><span onclick="copyJobId(this,\''+j.id+'\')" title="'+j.id+'" style="font-family:monospace;font-size:11px;color:var(--bdk);cursor:pointer;border-bottom:1px dashed var(--bdk)">'+j.id.substring(0,8)+'…</span></td>'
+        +'<td>'+j.shares.length+'</td>'
+        +'<td title="'+esc(fq?fq.note:'')+'">'+(fq?esc(fq.text):(j.sched?'Scheduled':'<span class="bwn">Not scheduled</span>'))+'</td>'
+        +'<td>'+ret+(j.versions?'<div style="font-size:10px;color:var(--tx3)">'+esc(j.versions==='All'?'all versions':j.versions)+'</div>':'')+'</td>'
+        +'<td>'+on(j.secondary)+'</td>'
+        +'<td>'+(j.archive?(j.archive.on?'<span class="bok">'+j.archive.v+' '+esc(j.archive.u.toLowerCase())+(j.archive.v===1?'':'s')+'</span>':'<span class="bwn">Off</span>'):'&mdash;')+'</td>'
+        +'<td>'+on(j.enc)+'</td><td>'+on(j.health)+'</td><td>'+(j.excludes||0)+' path'+(j.excludes===1?'':'s')+'</td></tr>';
+    });
+    h+='</table></div>';
+  }
+  if(shares.length){
+    h+='<h3 style="font-size:13px;font-weight:700;margin:16px 0 8px">File shares</h3>';
+    h+='<div class="tw" style="margin-bottom:6px"><table><tr><th>Share ID</th><th>Type</th><th>Size</th><th>Files</th><th>Folders</th><th>Average increment</th><th>Backup mode</th><th>File proxy</th></tr>';
+    shares.forEach(function(x){
+      var pct=x.size>0&&x.avgInc!=null?Math.round(x.avgInc/x.size*100):null;
+      h+='<tr><td><span title="'+esc(x.id)+'" style="font-family:monospace;font-size:11px">'+esc(x.id.substring(0,8))+'</span></td>'
+        +'<td>'+esc(x.type)+(x.nfs?' <span style="font-size:10px;color:var(--tx3)">'+esc(x.nfs.replace(/^Nfs(\d)(\d)?$/,function(m,a,b){ return 'v'+a+(b?'.'+b:''); }))+'</span>':'')+'</td>'
+        +'<td>'+fmtSub(x.size)+'</td><td>'+(x.files!=null?fN(x.files):'&mdash;')+'</td><td>'+(x.folders!=null?fN(x.folders):'&mdash;')+'</td>'
+        +'<td>'+(x.avgInc!=null?fmtSub(x.avgInc)+(pct!=null?' <span class="'+(pct>=50?'bwn':'bin')+'">'+pct+'%</span>':''):'&mdash;')+'</td>'
+        +'<td>'+esc(x.mode==='Direct'?'Direct from share':x.mode||'—')+'</td>'
+        +'<td>'+(x.proxyMode?esc(x.proxyMode)+(x.proxies!=null?' ('+x.proxies+')':''):'&mdash;')+'</td></tr>';
+    });
+    h+='</table></div>';
+    h+='<p style="font-size:11px;color:var(--tx3);margin-top:6px">Share paths and job names are not in the VMC.log. Copy an ID and find it in the console under Inventory &rarr; File Shares, or with Get-VBRNASServer.</p>';
+  }
+  h+=bpRef(NAS_KB.job,'File share backup &mdash; Veeam Help Center');
+  return h+'</div>';
+}
+
+// Tape problems for the BP Review, from the tape records. See tapeDevicesHTML() for the tab.
+function vaTapeIssues(d){
+  var td=d.tapeDetail||{}, out=[], jobs=td.jobs||[];
+  var url='https://helpcenter.veeam.com/docs/vbr/userguide/system_requirements_tape.html?ver=13';
+  if(td.noServer && jobs.length) out.push({sev:'warn', title:'Tape jobs have no tape server to run on',
+    detail:'The log lists '+td.drives.length+' tape drive'+(td.drives.length===1?'':'s')+' and '+jobs.length+' tape job'+(jobs.length===1?'':'s')+', but TapeServers is 0 and no drive is attached to a tape server. Nothing can be written to tape.',
+    action:'Tape Infrastructure in the console: add the server the drives are connected to as a tape server, or remove the old devices and jobs.', url:'https://helpcenter.veeam.com/docs/vbr/userguide/adding_tape_server.html?ver=13'});
+  if(td.oldestGen && td.oldestGen<=4) out.push({sev:'warn', title:'Tape drives are LTO-'+td.oldestGen+' ('+vaLtoAge(td.oldestGen)+')',
+    detail:td.drives.filter(function(x){ return x.gen===td.oldestGen; }).length+' LTO-'+td.oldestGen+' drive(s). Veeam supports LTO3 to LTO10, but each tape holds '+(LTO_GENS['LTO-'+td.oldestGen]||{}).native+' TB native, and only LTO-'+td.oldestGen+' to LTO-'+(td.oldestGen+2)+' drives can read these tapes. Spare drives and vendor support for this generation are hard to get.',
+    action:'Plan a move to a current LTO generation. Keep a drive that can read the old tapes (or restore and re-archive them) for as long as that data must be restorable.', url:url});
+  var off=jobs.filter(function(j){ return j.sched===false; });
+  if(off.length) out.push({sev:'warn', title:off.length+' of '+jobs.length+' tape job'+(jobs.length===1?' is':'s are')+' not scheduled',
+    detail:'Tape job'+(off.length===1?' ':'s ')+off.map(function(j){ return esc(j.id.substring(0,8))+' ('+esc(j.kind)+')'; }).join(', ')+' only run when someone starts them, so the tape copy can fall behind without anyone noticing.',
+    action:'Schedule the tape jobs (or link them to their source backup jobs), or delete the ones no longer used.', url:'https://helpcenter.veeam.com/docs/vbr/userguide/backup_to_tape_schedule.html?ver=13'});
+  var empty=jobs.filter(function(j){ return j.sources===0; });
+  if(empty.length) out.push({sev:'warn', title:empty.length+' backup to tape job'+(empty.length===1?' has':'s have')+' no source',
+    detail:'Job'+(empty.length===1?' ':'s ')+empty.map(function(j){ return esc(j.id.substring(0,8)); }).join(', ')+' list no source backup jobs or repositories, so they have nothing to write to tape.',
+    action:'Add the backup jobs or repositories to archive, or delete the empty jobs.', url:'https://helpcenter.veeam.com/docs/vbr/userguide/backup_to_tape_backups.html?ver=13'});
+  return out;
 }
 
 // Encryption posture section (3 tiers) - Infrastructure tab
@@ -8185,7 +8552,7 @@ function platformSection(d){
 }
 
 /*VA-LINKS12:START*/
-var VA_LINKS12 = {"cloud/cloud_roles":["cloud"],"cloud/system_requirements":["cloud"],"em/em_know_ui":["em"],"em/em_manage_keys":["em"],"userguide/application_aware_processing":["vsphere","hyperv"],"userguide/backup_copy":["vsphere","hyperv"],"userguide/backup_copy_retention":["vsphere","hyperv"],"userguide/backup_job":["vsphere","hyperv"],"userguide/backup_job_advanced_maintenance_vm":["vsphere"],"userguide/backup_methods":["vsphere","hyperv"],"userguide/backup_proxy":["vsphere"],"userguide/backup_repository_block_cloning":["vsphere","hyperv"],"userguide/backup_to_tape_jobs":["vsphere","hyperv"],"userguide/best_practices_analyzer":["vsphere","hyperv"],"userguide/cdp_replication":["vsphere"],"userguide/changed_block_tracking":["vsphere","hyperv"],"userguide/cipher_suites_protocols":["vsphere","hyperv"],"userguide/communications_encryption":["vsphere","hyperv"],"userguide/communications_encryption_standards":["vsphere","hyperv"],"userguide/compression_deduplication":["vsphere","hyperv"],"userguide/config_backup_encrypted":["vsphere","hyperv"],"userguide/credentials_manager":["vsphere","hyperv"],"userguide/data_encryption":["vsphere","hyperv"],"userguide/email_notification_settings":["vsphere","hyperv"],"userguide/enable_network_encryption":["vsphere","hyperv"],"userguide/encryption_for_archive_tier":["vsphere","hyperv"],"userguide/encryption_for_capacity_tier":["vsphere","hyperv"],"userguide/encryption_hiw":["vsphere","hyperv"],"userguide/encryption_job":["vsphere","hyperv"],"userguide/encryption_password_loss_protection":["vsphere","hyperv"],"userguide/encryption_tape":["vsphere","hyperv"],"userguide/export_vbr_config":["vsphere","hyperv"],"userguide/failover_plan":["vsphere","hyperv"],"userguide/file_to_tape_jobs":["vsphere","hyperv"],"userguide/fips_compliance":["vsphere","hyperv"],"userguide/four_eyes_authorization":["vsphere","hyperv"],"userguide/gfs_retention_policy":["vsphere","hyperv"],"userguide/hardened_repository":["vsphere","hyperv"],"userguide/hardened_repository_immutability":["vsphere","hyperv"],"userguide/hardened_repository_limitations":["vsphere","hyperv"],"userguide/immutability":["vsphere","hyperv"],"userguide/immutability_object_storage_repositories":["vsphere","hyperv"],"userguide/io_settings":["vsphere","hyperv"],"userguide/license_exceeding":["vsphere","hyperv"],"userguide/license_update":["vsphere","hyperv"],"userguide/licensing":["vsphere","hyperv"],"userguide/linux_fingerprint_check":["vsphere","hyperv"],"userguide/malware_detection":["vsphere","hyperv","agents"],"userguide/malware_detection_inline_scan_configuring":["vsphere","hyperv"],"userguide/mfa":["vsphere","hyperv"],"userguide/offhost_backup_proxy":["hyperv"],"userguide/oracle_backup":["vsphere","hyperv"],"userguide/password_manager":["vsphere","hyperv"],"userguide/performing_file_copy":["vsphere","hyperv"],"userguide/planning":["vsphere","hyperv"],"userguide/postgresql_backup_job":["vsphere","hyperv"],"userguide/replication":["vsphere","hyperv"],"userguide/retention_deleted_vms":["vsphere","hyperv"],"userguide/sql_backup_job":["vsphere","hyperv"],"userguide/surebackup_job":["vsphere","hyperv"],"userguide/surebackup_recovery_verification":["vsphere","hyperv"],"userguide/system_requirements":["vsphere","hyperv","agents","plugins"],"userguide/upgrade_vbr":["vsphere","hyperv"],"userguide/upgrade_vbr_byb":["vsphere","hyperv"],"userguide/vbr_config":["vsphere","hyperv"],"userguide/vbr_settings_security":["vsphere","hyperv"],"userguide/veeamzip":["vsphere","hyperv"],"userguide/virtual_lab":["vsphere","hyperv"],"userguide/vmware_proxy_server":["vsphere"],"userguide/wan_acceleration":["vsphere","hyperv"]};
+var VA_LINKS12 = {"cloud/cloud_roles":["cloud"],"cloud/system_requirements":["cloud"],"em/em_know_ui":["em"],"em/em_manage_keys":["em"],"userguide/adding_tape_server":["vsphere","hyperv"],"userguide/application_aware_processing":["vsphere","hyperv"],"userguide/backup_copy":["vsphere","hyperv"],"userguide/backup_copy_retention":["vsphere","hyperv"],"userguide/backup_job":["vsphere","hyperv"],"userguide/backup_job_advanced_maintenance_vm":["vsphere"],"userguide/backup_methods":["vsphere","hyperv"],"userguide/backup_proxy":["vsphere"],"userguide/backup_repository_block_cloning":["vsphere","hyperv"],"userguide/backup_to_tape_backups":["vsphere","hyperv"],"userguide/backup_to_tape_jobs":["vsphere","hyperv"],"userguide/backup_to_tape_schedule":["vsphere","hyperv"],"userguide/best_practices_analyzer":["vsphere","hyperv"],"userguide/cdp_replication":["vsphere"],"userguide/changed_block_tracking":["vsphere","hyperv"],"userguide/cipher_suites_protocols":["vsphere","hyperv"],"userguide/communications_encryption":["vsphere","hyperv"],"userguide/communications_encryption_standards":["vsphere","hyperv"],"userguide/compression_deduplication":["vsphere","hyperv"],"userguide/config_backup_encrypted":["vsphere","hyperv"],"userguide/credentials_manager":["vsphere","hyperv"],"userguide/data_encryption":["vsphere","hyperv"],"userguide/email_notification_settings":["vsphere","hyperv"],"userguide/enable_network_encryption":["vsphere","hyperv"],"userguide/encryption_for_archive_tier":["vsphere","hyperv"],"userguide/encryption_for_capacity_tier":["vsphere","hyperv"],"userguide/encryption_hiw":["vsphere","hyperv"],"userguide/encryption_job":["vsphere","hyperv"],"userguide/encryption_password_loss_protection":["vsphere","hyperv"],"userguide/encryption_tape":["vsphere","hyperv"],"userguide/export_vbr_config":["vsphere","hyperv"],"userguide/failover_plan":["vsphere","hyperv"],"userguide/file_share_backup_job":["vsphere","hyperv"],"userguide/file_share_backup_job_storage":["vsphere","hyperv"],"userguide/file_to_tape_jobs":["vsphere","hyperv"],"userguide/fips_compliance":["vsphere","hyperv"],"userguide/four_eyes_authorization":["vsphere","hyperv"],"userguide/gfs_retention_policy":["vsphere","hyperv"],"userguide/hardened_repository":["vsphere","hyperv"],"userguide/hardened_repository_immutability":["vsphere","hyperv"],"userguide/hardened_repository_limitations":["vsphere","hyperv"],"userguide/immutability":["vsphere","hyperv"],"userguide/immutability_object_storage_repositories":["vsphere","hyperv"],"userguide/io_settings":["vsphere","hyperv"],"userguide/job_schedule":["vsphere","hyperv"],"userguide/license_exceeding":["vsphere","hyperv"],"userguide/license_update":["vsphere","hyperv"],"userguide/licensing":["vsphere","hyperv"],"userguide/linux_fingerprint_check":["vsphere","hyperv"],"userguide/malware_detection":["vsphere","hyperv","agents"],"userguide/malware_detection_inline_scan_configuring":["vsphere","hyperv"],"userguide/mfa":["vsphere","hyperv"],"userguide/offhost_backup_proxy":["hyperv"],"userguide/oracle_backup":["vsphere","hyperv"],"userguide/password_manager":["vsphere","hyperv"],"userguide/performing_file_copy":["vsphere","hyperv"],"userguide/planning":["vsphere","hyperv"],"userguide/postgresql_backup_job":["vsphere","hyperv"],"userguide/replication":["vsphere","hyperv"],"userguide/retention_deleted_vms":["vsphere","hyperv"],"userguide/sql_backup_job":["vsphere","hyperv"],"userguide/surebackup_job":["vsphere","hyperv"],"userguide/surebackup_recovery_verification":["vsphere","hyperv"],"userguide/system_requirements":["vsphere","hyperv","agents","plugins"],"userguide/unstructured_data_backup_infrastructure":["vsphere","hyperv"],"userguide/upgrade_vbr":["vsphere","hyperv"],"userguide/upgrade_vbr_byb":["vsphere","hyperv"],"userguide/vbr_config":["vsphere","hyperv"],"userguide/vbr_settings_security":["vsphere","hyperv"],"userguide/veeamzip":["vsphere","hyperv"],"userguide/virtual_lab":["vsphere","hyperv"],"userguide/vmware_proxy_server":["vsphere"],"userguide/wan_acceleration":["vsphere","hyperv"]};
 /*VA-LINKS12:END*/
 // Version-correct Help Center links. With the version toggle on v12, a link to a
 // current (v13) topic is pointed at the archived v12 copy of the same topic, which Veeam keeps
@@ -9651,7 +10018,7 @@ function _exportPDFNow(){
     var _cap=(typeof _psCapture!=='undefined' && _psCapture)?_psCapture:null, _mm=d.backupMap&&d.backupMap.captureMismatch;
     h += '<div class="pdf-meta">'+(d.sourceFile?'Log: '+esc(d.sourceFile):'')+(_cap?(d.sourceFile?' &nbsp;|&nbsp; ':'')+'MapCapture: '+(_cap.host?esc(_cap.host):'host not recorded')+(_mm?' (from a different server &mdash; not applied)':' (applied)'):'')+'</div>';
   }
-  h += '<div class="pdf-meta" style="font-size:9px">Veeam Advisor &mdash; Created by Jason Orchard &middot; &copy; 2026 Jason Orchard. All Rights Reserved. Proprietary and confidential.</div>';
+  h += '<div class="pdf-meta" style="font-size:9px">Veeam Advisor &mdash; Created by Jason Orchard &middot; &copy; 2026&ndash;2027 Jason Orchard. All Rights Reserved. Proprietary and confidential.</div>';
   h += '<div style="background:#fef2e0;border:1px solid #f89000;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:10px;line-height:1.5;color:#a05030">'
      + '<b>This is not an official Veeam tool and is not supported by Veeam Support.</b> Results are estimates only and must be validated against the official Veeam calculators (veeam.com/calculators.html), the Veeam Help Center, and Best Practices documentation. Final sizing decisions should be made using official guidance and, where needed, with a Veeam SE / Solution Architect.'
      + '</div>';
@@ -9795,6 +10162,50 @@ function _exportPDFNow(){
     h += '<p style="font-size:9px;color:#777;margin-top:4px">Scored from the fields present in this log. Tape-tab-local &mdash; not folded into the overall Best Practice score.</p>';
   }
 
+  // Tape drives and tape jobs
+  var _td=d.tapeDetail||{};
+  vaTapeIssues(d).forEach(function(x){ h += '<div class="pdf-finding fw"><b>'+x.title+'.</b> '+x.detail+'</div>'; });
+  if((_td.drives||[]).length){
+    h += '<div class="pdf-h2">Tape drives ('+_td.drives.length+')</div>';
+    h += '<table class="pdf-tbl"><tr><th>Drive ID</th><th>Model</th><th>Generation</th><th>Standalone</th><th>Tape server</th><th>Cleaning</th></tr>';
+    _td.drives.forEach(function(x){
+      h += '<tr><td style="font-family:monospace;font-size:10px">'+esc(x.id)+'</td><td>'+esc(x.model||'—')+'</td><td>'+(x.gen?'LTO-'+x.gen:'—')+'</td><td>'+(x.standalone?'Yes':'No')+'</td><td>'+(x.noServer?'<span style="color:#b00020;font-weight:700">None</span>':'Yes')+'</td><td>'+(x.cleaning?'Required':'—')+'</td></tr>';
+    });
+    h += '</table>';
+  }
+  if((_td.jobs||[]).length){
+    h += '<div class="pdf-h2">Tape jobs ('+_td.jobs.length+')</div>';
+    h += '<table class="pdf-tbl"><tr><th>Job ID</th><th>Type</th><th>Schedule</th><th>Sources</th><th>Encryption</th><th>HW compression</th></tr>';
+    _td.jobs.forEach(function(j){
+      var w=(j.sched===false||j.sources===0)?'background:#fef7e0;':'';
+      h += '<tr style="'+w+'"><td style="font-family:monospace;font-size:10px">'+esc(j.id)+'</td><td>'+esc(j.kind)+'</td><td>'+(j.sched===false?'Not scheduled':j.sched?'Scheduled':'—')+'</td><td>'+(j.sources==null?'—':j.sources===0?'None':j.sources)+'</td><td>'+(j.enc==null?'—':j.enc?'On':'Off')+'</td><td>'+(j.hwComp==null?'—':j.hwComp?'On':'Off')+'</td></tr>';
+    });
+    h += '</table>';
+  }
+
+  seg('fileshare');
+  // File share backup
+  var _F=d.fileShare||{};
+  if((_F.jobs||[]).length || (_F.shares||[]).length){
+    h += '<div class="pdf-h2">File share backup</div>';
+    vaNasIssues(d).forEach(function(x){ h += '<div class="pdf-finding'+(x.sev==='warn'?' fw':'')+'"><b>'+x.title+'.</b> '+x.detail+'</div>'; });
+    if((_F.jobs||[]).length){
+      h += '<table class="pdf-tbl"><tr><th>Job ID</th><th>Shares</th><th>Schedule</th><th>Keep versions</th><th>Second copy</th><th>Archive</th><th>Encryption</th><th>Health check</th></tr>';
+      _F.jobs.forEach(function(j){
+        var fq=(d.jobSched||{})[j.id], oo=function(v){ return v==null?'—':v?'On':'Off'; };
+        h += '<tr><td style="font-family:monospace;font-size:10px">'+esc(j.id)+'</td><td>'+j.shares.length+'</td><td>'+esc(fq?fq.text:'—')+'</td><td>'+(j.retV!=null?j.retV+' '+esc((j.retU||'').toLowerCase())+(j.retV===1?'':'s'):'—')+'</td><td>'+oo(j.secondary)+'</td><td>'+(j.archive?(j.archive.on?j.archive.v+' '+esc(j.archive.u.toLowerCase())+'s':'Off'):'—')+'</td><td>'+oo(j.enc)+'</td><td>'+oo(j.health)+'</td></tr>';
+      });
+      h += '</table>';
+    }
+    if((_F.shares||[]).length){
+      h += '<table class="pdf-tbl" style="margin-top:6px"><tr><th>Share ID</th><th>Type</th><th>Size</th><th>Files</th><th>Average increment</th><th>Backup mode</th><th>File proxy</th></tr>';
+      _F.shares.forEach(function(x){
+        h += '<tr><td style="font-family:monospace;font-size:10px">'+esc(x.id)+'</td><td>'+esc(x.type)+'</td><td>'+fmtSub(x.size)+'</td><td>'+(x.files!=null?fN(x.files):'—')+'</td><td>'+(x.avgInc!=null?fmtSub(x.avgInc)+(x.size>0?' ('+Math.round(x.avgInc/x.size*100)+'%)':''):'—')+'</td><td>'+esc(x.mode||'—')+'</td><td>'+esc(x.proxyMode||'—')+(x.proxies!=null?' ('+x.proxies+')':'')+'</td></tr>';
+      });
+      h += '</table>';
+    }
+  }
+
   seg('retention');
   // Per-job retention
   if(d.jobGFS&&d.jobGFS.length){
@@ -9815,6 +10226,18 @@ function _exportPDFNow(){
       h += '<td>'+(j.ye?'<span style="color:var(--pdk);font-weight:700">'+j.yn+'y</span>':'—')+'</td>';
       h += '<td>'+(j.sched?'<span class="pdf-ok">Yes</span>':'<span class="pdf-warn">Manual</span>')+'</td>';
       h += '</tr>';
+    });
+    h += '</table>';
+  }
+
+  // Schedule state of each job
+  if((d.jobSchedList||[]).length){
+    h += '<div class="pdf-h2">Job schedules ('+d.jobSchedList.length+' jobs)</div>';
+    h += '<p style="font-size:9px;color:#777;margin:0 0 4px">From the job records: scheduled, manual or not scheduled, and the backup copy mode. The VMC.log does not record schedule times or how often a job runs.</p>';
+    h += '<table class="pdf-tbl"><tr><th>Job ID</th><th>Type</th><th>Schedule</th><th>From the log</th></tr>';
+    d.jobSchedList.forEach(function(f){
+      var w=f.sev==='warn'?'background:#fef7e0;':'';
+      h += '<tr style="'+w+'"><td style="font-family:monospace;font-size:10px">'+esc(f.id)+'</td><td>'+esc(f.type)+'</td><td><b>'+esc(f.text)+'</b></td><td style="font-size:10px">'+esc(f.note)+'</td></tr>';
     });
     h += '</table>';
   }
@@ -10295,7 +10718,7 @@ function _exportPDFNow(){
     ['1. Best practice review', ['review','settings']],
     ['2. Security posture', ['security','encposture','advisories','sca']],
     ['3. Infrastructure', ['infra','platform','upgrade','map']],
-    ['4. Sizing', ['sizing','jobtypes','retention','tape']],
+    ['4. Sizing', ['sizing','jobtypes','retention','tape','fileshare']],
     ['5. Licensing', ['licensing']],
     ['6. Inventory detail', ['inventory']]
   ];

@@ -3,6 +3,57 @@
 Notable changes to the tool are recorded here. Newest first.
 
 
+## v4.0 update - 2026-12-07, tape devices, file share backup and job schedules (version stays v4.0)
+
+- New **File shares** tab (tab 18): each file share backup job (schedule, how long
+  file versions are kept, secondary target, archive repository, encryption, health check,
+  exclusions) and each file share (type, size, files, folders, average increment, backup mode,
+  file proxy). BP Review now calls out a file share job with no second copy, health check off,
+  notifications off, a single file proxy for every share, and shares whose average increment
+  is half or more of the share.
+- Tape tab: a row per tape drive (model, LTO generation, standalone or library, tapes, tape
+  server, cleaning) and per tape job (schedule, sources, encryption, hardware compression,
+  eject). Media pools now show retention and encryption. New BP rows and findings: tape devices
+  with no tape server, LTO-4 or older drives (supported, LTO3 to LTO10, but old and only
+  readable by the next two generations), tape jobs not scheduled, backup to tape jobs with no
+  source. Tape that cannot run no longer counts as a second copy.
+- LTO-3 and LTO-4 added to the tape sizing table (they were sized as LTO-9). IBM drive models
+  such as ULTRIUM-HH8 now give the generation.
+- Fixes: a tape job with ScheduleEnabled False counted as scheduled; Protect retention was
+  read only from tape job lines, not media pools.
+- Retention tab: **Job schedules** for every job, facts from the job records only: Scheduled
+  (ScheduleEnabled), Manual (RunManually) or Not scheduled, and the backup copy mode
+  (Immediate or Periodic, with the RPO alert). The VMC.log does not record schedule times or
+  how often a job runs, so the tool does not estimate it (user's call, 2026-12-07). Backup jobs
+  set to run manually are called out on BP Review. The PDF export carries the tape drives and
+  jobs, file share backup and the job schedules table.
+- Docs: README, user guide (18 tabs, PDF parts, two new FAQ entries) and the v4.0 release
+  notes updated. Help Center links checked with `tools/build-links.mjs`; the v12 link map
+  now covers the new tape and file share links.
+
+## v4.0 update - 2026-12-05, checked against the Veeam KB (version stays v4.0)
+
+- Security advisories: **KB4966** (CVE-2026-98432, Linux kernel, CVSS 9.8) added as a manual
+  entry in `tools/build-advisories.mjs`. It lists 13.x up to 13.1.2.57 and 12.x up to
+  12.3.2.4934 as "verify", because the fix (kernel update through Veeam Updater, or a private
+  fix on Windows) does not change the build number. 13.2.0.193 is not listed.
+- Security posture: steps to check before changing FIPS mode (Windows: re-run the Edit Linux
+  Server wizard for Linux servers with a persistent Data Mover; appliance: reboot, HA nodes not
+  synced, not while domain-joined, NTP first).
+- Security posture: **KB4960** note for the appliance on 13.1 or later (FIPS kernel panic at
+  boot on AMD EPYC 7262, 7302 and 7F72; the log does not record the CPU).
+- Security posture: on 13.0 and 13.1, the security items of the 13.2 upgrade checklist (NTLM
+  deprecated on Windows and no longer used on the appliance; for Cloud Connect providers,
+  insider protection backups in a capacity or archive tier are deleted, KB4933).
+- Security & Compliance Analyzer: titles follow the Help Center wording of 2026-12-01, with
+  the Linux wording on the appliance (6 checks reworded, same checks).
+- Fix: "Part of the log collection failed" counted sections marked NoEntries (nothing of that
+  kind configured, such as tape) or Warning as failed. Only real failures count now.
+- Copyright notices now read 2026-2027 (tool header, footer, PDF export, user guide, README,
+  LICENSE and both PowerShell scripts). Older snapshots keep their original notice.
+- `Veeam_Advisor_v4.0.html` brought back in line with `index.html` (the 2026-12-02 advisory
+  refresh, PR #34, was made before v4.0 merged and refreshed the v3.0 snapshot instead).
+
 ## v4.0 - 2026-12-05, Security posture tab (major release)
 
 - New **Security posture** tab: backup server build against 13.1, FIPS-compliant mode (from

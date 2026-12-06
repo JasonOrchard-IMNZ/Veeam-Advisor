@@ -227,7 +227,7 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
   <div class="eyebrow">User Guide</div>
   <h1>Veeam Advisor <span class="pill">v4.0</span></h1>
   <p class="lede">Parse a VBR <code>VMC.log</code> into sizing recommendations and a best-practice / security review - entirely in your browser, with nothing uploaded.</p>
-  <p class="meta">Created by Jason Orchard &middot; &copy; 2026 &middot; All Rights Reserved &middot; Unofficial community tool, not affiliated with or supported by Veeam.</p>
+  <p class="meta">Created by Jason Orchard &middot; &copy; 2026&ndash;2027 &middot; All Rights Reserved &middot; Unofficial community tool, not affiliated with or supported by Veeam.</p>
 </div>
 
 <div class="disc">
@@ -348,7 +348,7 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
     <h3>Right column</h3>
     <ul>
       <li><strong>Custom colour scheme panel</strong> - only visible in <em>Custom colours</em> mode, where it appears above the sizing card (and stacks below it on a narrow screen). See <a href="#theme">Theme &amp; colours</a>.</li>
-      <li><strong>Sizing recommendations</strong> - empty until you calculate; then it holds the headline sizing plus all 17 analysis tabs. The <strong>tab bar sits at the top of this panel as a sticky toolbar</strong> (v2.1.01) - it stays pinned while you scroll, so any tab is reachable from anywhere in a long report.</li>
+      <li><strong>Sizing recommendations</strong> - empty until you calculate; then it holds the headline sizing plus all 18 analysis tabs. The <strong>tab bar sits at the top of this panel as a sticky toolbar</strong> (v2.1.01) - it stays pinned while you scroll, so any tab is reachable from anywhere in a long report.</li>
     </ul>
     </section>
 
@@ -414,13 +414,13 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
     <p>Click <strong>Provide recommendations</strong>. The right panel fills with:</p>
     <ul>
       <li>Headline sizing (proxies, repository capacity, backup-server resources, VSA where relevant).</li>
-      <li>The 17 analysis tabs (next section), each with counts/badges where the log surfaced something noteworthy.</li>
+      <li>The 18 analysis tabs (next section), each with counts/badges where the log surfaced something noteworthy.</li>
     </ul>
     <p>Re-run it any time after changing a field - it recalculates from the current form values. Running a calculation is also what <strong>enables the Export PDF button</strong>.</p>
     </section>
 
     <section id="results-tabs" aria-labelledby="results-tabs-h">
-      <h2 id="results-tabs-h">9. Reading the results: the 17 tabs<a class="anchor" href="#results-tabs" aria-label="Link to this section">#</a></h2>
+      <h2 id="results-tabs-h">9. Reading the results: the 18 tabs<a class="anchor" href="#results-tabs" aria-label="Link to this section">#</a></h2>
 
     <p>Tabs carry small badges/counts when there is something to flag (for example a replication count, a malware count, or the number of BP findings). Tabs in app order:</p>
     <div class="tablewrap">
@@ -431,7 +431,7 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
           <tr><td class="c">2</td><td class="t">VBR Windows</td><td>Sizing for a Windows-based backup server.</td></tr>
           <tr><td class="c">3</td><td class="t">Proxy BP</td><td>Proxy sizing and best-practice guidance (count, transport mode, concurrency).</td></tr>
           <tr><td class="c">4</td><td class="t">Repository</td><td>Per-repository detail: type, immutability (incl. Hardened Linux and Veeam Data Cloud), task limits, per-VM chains, dedup/compression flags.</td></tr>
-          <tr><td class="c">5</td><td class="t">Retention</td><td>Short-term retention plus the GFS (daily/weekly/monthly/yearly) picture, with a <strong>retention-by-job-type</strong> summary (v1.1.0).</td></tr>
+          <tr><td class="c">5</td><td class="t">Retention</td><td>Short-term retention plus the GFS (daily/weekly/monthly/yearly) picture, with a <strong>retention-by-job-type</strong> summary (v1.1.0). <strong>Job schedules</strong> (v4.0 update): every job&rsquo;s schedule state as the job record states it: <em>Scheduled</em>, <em>Manual</em> (Run the job automatically is off), <em>Not scheduled</em>, or a backup copy job&rsquo;s mode (<em>Immediate</em> or <em>Periodic</em>, with its RPO alert). VMC.log does not record schedule times or how often a job runs, so the tool does not show or estimate them.</td></tr>
           <tr><td class="c">6</td><td class="t">Replication</td><td>Replication jobs and failover plans.</td></tr>
           <tr><td class="c">7</td><td class="t">All jobs</td><td>Every parsed job across all types, including orphaned/disabled jobs that create no restore points. A <strong>Jobs-by-type</strong> summary (v1.1.0) classifies jobs into friendly names with GFS and retention broken out per type (encryption by job type moved to <strong>Security posture</strong> in v4.0).</td></tr>
           <tr><td class="c">8</td><td class="t">Cloud Connect</td><td>VCSP provider or tenant detail when the server has a Cloud Connect role.</td></tr>
@@ -439,11 +439,12 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
           <tr><td class="c">10</td><td class="t">Settings</td><td>Configuration findings (warnings) - compression, block size, CBT, backup copy, GFS and similar job and global settings. Security settings moved to <strong>Security posture</strong> in v4.0.</td></tr>
           <tr><td class="c">11</td><td class="t">BP Review</td><td>The consolidated best-practice / security review and overall BP score, a <strong>Resilience scorecard</strong> (v2.6), and the <strong>Security &amp; Compliance Analyzer</strong> results recorded in the log (v2.5).</td></tr>
           <tr><td class="c">12</td><td class="t">Agents</td><td>Veeam Agent protection with a <strong>licence cross-check</strong> (v1.1.0): managed Server / Workstation agents (Server = 1 instance, Workstation = 0.33) and standalone agents, reconciled against the licensed agent instances. Perpetual (socket) licences include at most 6 agent instances (fewer if the licence has fewer sockets); agents inside VMs on socket-licensed hosts use the socket instead, and a finding fires when detected agents exceed the allowance (v2.2.1).</td></tr>
-          <tr><td class="c">13</td><td class="t">Tape</td><td>Existing tape infrastructure (servers, drives, libraries, media pools), a <strong>media pool / cartridge inventory</strong> (shown even when media exists with no active tape job - imported / retired estates), <strong>scored tape best-practice checks</strong> (cleaning, air&nbsp;gap, free media, manual jobs, notifications, WORM, parallel drives, GFS, compression), and a single GFS tape-job sizing that defaults to the <strong>LTO generation detected from the drive model</strong> (v2.1.01).</td></tr>
+          <tr><td class="c">13</td><td class="t">Tape</td><td>Existing tape infrastructure (servers, drives, libraries, media pools), a <strong>media pool / cartridge inventory</strong> (shown even when media exists with no active tape job - imported / retired estates), <strong>scored tape best-practice checks</strong> (cleaning, air&nbsp;gap, free media, manual jobs, notifications, WORM, parallel drives, GFS, compression), and a single GFS tape-job sizing that defaults to the <strong>LTO generation detected from the drive model</strong> (v2.1.01). <strong>v4.0 update:</strong> a row per <strong>tape drive</strong> (model, LTO generation, standalone or library, tape server) and per <strong>tape job</strong> (schedule, sources, encryption, compression), media pool retention and encryption, and checks for drives with no tape server, LTO-4 or older drives, unscheduled tape jobs and backup to tape jobs with no source. LTO-3 and LTO-4 are in the sizing table.</td></tr>
           <tr><td class="c">14</td><td class="t">Infrastructure</td><td>One-screen inventory mapping Veeam BP design areas to what was parsed, and an <strong>Upgrade readiness</strong> check (v2.4) for v12 servers. In v4.0 the security summary, the <strong>Encryption posture</strong> section and the <strong>Security advisories</strong> table moved to <strong>Security posture</strong>.</td></tr>
           <tr><td class="c">15</td><td class="t">Licensing</td><td>Licences consumed vs available with a headroom gauge, per-workload breakdown, capacity (VUL) usage, and renewal/expiry advisories. <strong>Perpetual (socket)</strong> licences also show socket consumption (v1.1.0).</td></tr>
             <tr><td class="c">16</td><td class="t">Resiliency map</td><td>A diagram of every job, the repository it writes to, and the backup copy flows between repositories - drawn on demand via a <strong>Draw map</strong> button. Repository boxes are coloured by type; replica jobs use a dashed metadata edge because their VM data lands on a host, not the repository. <strong>Tape jobs now appear as a tape-archive terminus</strong> with an edge from each feeding repository (v2.1.01). Surfaces idle repositories, missing copy flows and return-copy cycles. Optionally enriched by a PowerShell capture (see &sect;9a).</td></tr>
           <tr><td class="c">17</td><td class="t">Security posture</td><td><strong>New in v4.0.</strong> Every security setting in one place: the backup server build against <strong>13.1</strong>, <strong>FIPS-compliant mode</strong> (with advice when it is off), <strong>Post-Quantum Cryptography</strong> (on by default from 13.1 unless FIPS mode is on; worked out from the build and FIPS mode because VMC.log does not record it), encryption of backup jobs, job types, configuration backup, capacity tier, tape, Cloud Connect jobs and network traffic, MFA, auto logoff, immutability, malware scanning, the encryption posture, the security advisories for the build, the Security &amp; Compliance Analyzer results, and Help Center links.</td></tr>
+          <tr><td class="c">18</td><td class="t">File shares</td><td><strong>New in the v4.0 update.</strong> Each file share backup job (schedule, how long file versions are kept, secondary target, archive repository, encryption, health check, exclusions) and each file share (type, size, files, folders, average increment, backup mode, file proxy). Flags a job with no second copy, health check or notifications off, one file proxy for every share, and shares whose average increment is half or more of the share. Share paths and job names are not in the log; copy an ID to find it in the console.</td></tr>
     </tbody>
   </table>
 </div>
@@ -489,6 +490,7 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
 
     <p>Once you have calculated, click <strong>Export PDF</strong> (top bar). The report includes both the <strong>date it was generated</strong> and the <strong>data-collection date</strong> from the log, so a reader can tell how current it is. The report flows continuously - headings stay with their tables and content blocks do not split awkwardly across pages.</p>
     <p class="note"><strong>Pick the right print destination.</strong> In the print dialog, choose <strong>&ldquo;Save as PDF&rdquo;</strong> (Chrome&rsquo;s built-in option). This produces a vector, searchable, roughly 4&times; smaller file. Avoid <strong>&ldquo;Microsoft Print to PDF&rdquo;</strong>, which rasterises the page into a large, image-only PDF.</p>
+    <p>The report is in numbered parts: 1 Best practice review, 2 Security posture, 3 Infrastructure, 4 Sizing (backup server, proxies, repository, jobs by type, per-job retention, <strong>job schedules</strong>, tape sizing, media pools, <strong>tape drives and tape jobs</strong>, tape checks, and <strong>file share backup</strong>), 5 Licensing and 6 Inventory detail.</p>
     </section>
 
     <section id="version-toggle" aria-labelledby="version-toggle-h">
@@ -544,6 +546,10 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
       <dd>That is intended (v2.1.01). Coverage counts combined backup + replica + agent protection, and when the per-job VM counts are ambiguous - they exceed the discovered VM total (overlapping or host/cluster-level jobs), or an active job holds data but does not list its VMs - the tool shows a floor&ndash;ceiling range and the reason rather than a number it cannot stand behind. For the exact list, use the Veeam ONE <em>Protected VMs</em> report.</dd>
       <dt>The Tape tab says &ldquo;media present but no active tape backup&rdquo;.</dt>
       <dd>The environment has tape media pools and cartridges recorded but no tape server, drive or job - typically a decommissioned tape setup or media imported from another system. The inventory is shown so the idle media is not overlooked; the sizing below it is a hypothetical estimate for adding a tape job.</dd>
+      <dt>The Tape tab says &ldquo;No tape server&rdquo;.</dt>
+      <dd>The log lists tape drives, but its infrastructure count says <em>TapeServers: 0</em> and every drive has an empty server ID. No tape job can write to those drives until the server they are connected to is added as a tape server (or the old devices and jobs are removed).</dd>
+      <dt>Why doesn&rsquo;t the tool show when or how often a job runs?</dt>
+      <dd>VMC.log does not record schedule times. The Retention tab shows only what the job records state: scheduled, set to run manually, not scheduled, and a backup copy job&rsquo;s mode. Check the schedule itself in the console (job properties, Schedule step).</dd>
       <dt>The tape capacity estimate uses the wrong LTO generation.</dt>
       <dd>It defaults to the generation detected from the drive model in the log (e.g. an <em>Ultrium 7</em> drive sizes as LTO-7). If no generation is named it falls back to LTO-9. Change it with the dropdown on the Tape tab; the PDF export follows your choice.</dd>
       <dt>Can I use it without a log?</dt>
@@ -569,7 +575,7 @@ footer{border-top:1px solid var(--bd);background:var(--bg)}
 
 <footer>
   <div class="foot">
-    <span>&copy; 2026 Jason Orchard &middot; Veeam Advisor v3.0 &middot; Unofficial community tool</span>
+    <span>&copy; 2026&ndash;2027 Jason Orchard &middot; Veeam Advisor v3.0 &middot; Unofficial community tool</span>
     <span><a href="index.html">Open Veeam Advisor</a></span>
   </div>
 </footer>

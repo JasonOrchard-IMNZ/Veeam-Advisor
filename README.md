@@ -1,6 +1,6 @@
 # Veeam Advisor
 
-Created by **Jason Orchard** · Copyright © 2026 · All Rights Reserved
+Created by **Jason Orchard** · Copyright © 2026-2027 · All Rights Reserved
 
 > **This is an unofficial, community-built tool.** It is not an official Veeam
 > product and is not supported by Veeam Support. Results are estimates derived
@@ -28,9 +28,9 @@ is now the only tool in this package.)
 ## Veeam Advisor (single-server)
 
 Drag-drop a VMC.log -> parses the environment -> sizing calculator + 50+ BP
-findings across 17 tabs (VSA · VBR Windows · Proxy BP · Repository · Retention ·
+findings across 18 tabs (VSA · VBR Windows · Proxy BP · Repository · Retention ·
 Replication · All Jobs · Cloud Connect · Malware · Settings · BP Review · Agents ·
-Tape · Infrastructure · Licensing · Resiliency map · Security posture).
+Tape · Infrastructure · Licensing · Resiliency map · Security posture · File shares).
 
 Auto-detects: VSA vs Windows VBR, platform (VMware / Hyper-V / Proxmox /
 Nutanix AHV), Cloud Connect (VCSP / Tenant), proxies, repositories, all job
@@ -57,7 +57,15 @@ Highlights:
   6-instance agent allowance.
 - **Tape tab**: detects existing tape infrastructure (servers, drives,
   libraries, GFS vs regular media pools) and sizes a single GFS tape job across
-  LTO-7/8/9 (native capacity for already-compressed Veeam backups, EOM headroom).
+  LTO-3 to LTO-10 (native capacity for already-compressed Veeam backups, EOM headroom).
+  Lists each tape drive and tape job, and flags drives with no tape server, LTO-4 or
+  older drives, unscheduled tape jobs and backup to tape jobs with no source.
+- **File shares tab (v4.0 update)**: each file share backup job and file share, with
+  checks for no second copy, health check and notifications off, a single file proxy
+  and very large increments.
+- **Job schedules (Retention tab, v4.0 update)**: each job's schedule state as the log
+  records it (scheduled, manual, not scheduled, backup copy immediate or periodic). The log
+  has no schedule times, so run frequency is not shown.
 - **Infrastructure tab**: a one-screen inventory mapping the Veeam BP design
   areas to what was parsed: backup server, config backup, proxies, repositories,
   SOBR, Enterprise Manager, tape, WAN accelerators, SureBackup, Cloud Connect,
@@ -148,6 +156,7 @@ data is. See Calculations.txt §12 for details.
 | `tests/harness.js`, `tests/synth.js` | Loads the page script in Node with a stub DOM; builds synthetic VMC.logs (no customer data) |
 | `tests/v3-fixes.test.js` | Tests for the v3.0 deep-audit fixes (run by `confirm-bp-findings.js`) |
 | `tests/v4-security.test.js` | Tests for the v4.0 Security posture tab, FIPS mode and PQC (run by `confirm-bp-findings.js`) |
+| `tests/v4-tape-nas.test.js` | Tests for tape drives and jobs, the File shares tab and job schedules (run by `confirm-bp-findings.js`) |
 | `tools/leak-check.mjs` | Fails if tracked files contain customer-identifying data (GUIDs, IPs, emails, host names, names listed in `.leak-names.txt` or `LEAK_NAMES`) |
 | `.github/workflows/tests.yml` | CI: syntax checks, snapshot identical to `index.html`, regression suite, leak check |
 | `CHANGELOG.md` | Version history |
@@ -265,7 +274,7 @@ Created by **Jason Orchard**.
 
 ## Copyright & License
 
-Copyright © 2026 Jason Orchard. **All Rights Reserved.**
+Copyright © 2026-2027 Jason Orchard. **All Rights Reserved.**
 
 This software is **proprietary and confidential**. It is the intellectual
 property of Jason Orchard and is protected by copyright and other applicable
