@@ -2,6 +2,21 @@
 
 Released 5 December 2026. Previous version: v3.0.
 
+## v4.0 update, 7 December 2026
+
+- **File shares** tab (tab 18): file share backup jobs and shares, with checks for no second
+  copy, health check and notifications off, a single file proxy and very large increments.
+- **Tape** tab: a row per tape drive and tape job, media pool retention and encryption, and
+  checks for drives with no tape server, LTO-4 or older drives (Veeam supports LTO3 to LTO10),
+  unscheduled tape jobs and backup to tape jobs with no source. LTO-3 and LTO-4 added to
+  sizing. Tape that cannot run no longer counts as a second copy.
+- **Retention** tab: the schedule state of every job as the log records it (Scheduled, Manual,
+  Not scheduled, backup copy Immediate or Periodic). The log has no schedule times or run
+  frequency, so none is shown. Backup jobs set to run manually are flagged on BP Review.
+- **PDF**: part 4 (Sizing) now also has job schedules, tape drives and jobs, and file share
+  backup.
+- Tests: `tests/v4-tape-nas.test.js` adds 51 checks.
+
 ## What's new
 
 v4.0 adds a **Security posture** tab. It pulls every security setting the log records onto one
@@ -72,7 +87,8 @@ The PDF now reads top-down like a review, in numbered parts:
    advisories and the Analyzer results.
 3. Infrastructure: components, platform support, upgrade readiness and the resiliency map.
 4. Sizing: backup server, VSA, Windows, proxies, repository, jobs by type, per-job
-   retention and tape.
+   retention, job schedules, tape (sizing, media pools, drives, jobs, checks) and file
+   share backup (added in the 7 December update).
 5. Licensing.
 6. Inventory detail.
 

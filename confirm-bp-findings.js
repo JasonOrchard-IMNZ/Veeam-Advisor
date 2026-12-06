@@ -12,6 +12,7 @@
  *      assert the per-file expected outcomes. Customer logs must not be committed to the repo.
  *   3. tests/v3-fixes.test.js - the 2026-10 audit fixes (run by this file too).
  *   4. tests/v4-security.test.js Security posture tab, FIPS mode and PQC (run by this file too).
+ *   5. tests/v4-tape-nas.test.js tape devices, file share backup, job schedules (run by this file too).
  *
  * Usage:  node confirm-bp-findings.js                 # fixtures only (CI)
  *         node confirm-bp-findings.js <logs-folder>   # fixtures + real reference logs
@@ -353,6 +354,13 @@ if (dir && fs.existsSync(dir)) {
   const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'tests','v4-security.test.js')],{encoding:'utf8'});
   process.stdout.write(r.stdout||''); if(r.stderr) process.stdout.write(r.stderr);
   if(r.status!==0){ fail++; fails.push('  tests/v4-security.test.js failed (see above)'); }
+})();
+
+// layer 5 Tape devices, file share backup and job schedules (tests/v4-tape-nas.test.js)
+(function(){
+  const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'tests','v4-tape-nas.test.js')],{encoding:'utf8'});
+  process.stdout.write(r.stdout||''); if(r.stderr) process.stdout.write(r.stderr);
+  if(r.status!==0){ fail++; fails.push('  tests/v4-tape-nas.test.js failed (see above)'); }
 })();
 
 if (fails.length){ console.log('\nFAILURES:'); fails.forEach(f=>console.log(f)); process.exit(1); }

@@ -69,7 +69,7 @@ const sca = (k, st) => s.TS + `{"RecommendationName": "${k}", "Status": "${st}"}
 
   // Moved away from the old tabs, each of which keeps a pointer
   const set = old.c.document.getElementById('results').innerHTML;
-  T('V4-29 tab bar has the Security posture tab as tab 17', /sw\(16,this\)">Security posture/.test(set) && (set.match(/class="tab[ "]/g) || []).length === 17);
+  T('V4-29 tab bar has the Security posture tab as tab 17 (File shares is 18)', /sw\(16,this\)">Security posture/.test(set) && (set.match(/class="tab[ "]/g) || []).length === 18);
   T('V4-30 summary chips show the build against 13.1 and FIPS mode', /earlier than 13\.1 \(no PQC\)/.test(set) && /FIPS mode: <b>Off<\/b>/.test(set));
   const settings = old.c.buildSettings(old.d);
   T('V4-31 security rows are flagged, so Settings leaves them out', settings.some(r => r.name === 'MFA' && r.sec) && settings.some(r => r.name === 'Compression' && !r.sec));
